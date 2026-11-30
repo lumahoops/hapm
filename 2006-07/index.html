@@ -109,6 +109,7 @@
   td.l3 .x { font-weight:500; font-size:11.5px; } td.l4 { min-width:40px; } td.l4 .x { font-weight:500; font-size:11px; } td.l4 .p { font-size:9.5px; }
   tr.agg td { border-top:2px solid var(--ink); font-weight:700; }
   .yt { color:var(--mute); font-weight:400; font-size:10.5px; margin-left:3px; }
+  .yt.om { color:var(--rose); cursor:help; }
   tr.flt td { background:var(--card); padding:1px 2px; } tr.flt input { width:38px; font-size:10.5px; padding:1px 2px; border:1px solid #c9ccd2; }
   tr.flt input::placeholder { color:#a3a6ad; } tr.flt input.set { border-color:var(--rose); background:var(--rose-tint); }
   .hp { color:var(--rose); font-weight:600; }
@@ -349,6 +350,8 @@
     <td class="t">D Conv</td><td>Changes the most from year to year, because opponents' shooting luck is a large part of it.</td></tr>
 <tr><td class="t">Versions</td><td><span class="hp">HAPM</span> time decay (every season, newer ones counting more), 2-year, 1-year and Par (this season, no pull toward typical), chosen in the Version menu and explained under "How <span class="hp">HAPM</span> works".</td>
     <td class="t">Season ranges</td><td>Each player's values are averaged over the seasons selected, weighted by possessions.</td></tr>
+<tr><td class="t">1T</td><td>One teammate. His value that season came mostly in minutes with one teammate. With that teammate, his Par &plusmn; is at least 8 points per 100 higher than without him, and at least 2.5 standard errors higher; without him it is +1 or lower. The tag describes that season, not how he will play without that teammate later. Hover the tag for the numbers. Finished seasons need 750 possessions without that teammate, the current season 250.</td>
+    <td class="t"></td><td></td></tr>
 <tr><td class="t">YT</td><td>Young teammates. Half or more of his possessions came alongside players with fewer than three earlier seasons, and <span class="hp">HAPM</span> tends to run high for these players.</td>
     <td class="t">Team line</td><td>The last row when a team is picked. It averages the team's players, weighted by possessions; its percentiles rank it among all teams under the same filters. <span class="hp">HAPM</span> values do not add up to a team's margin.</td></tr>
 <tr><td class="t">Teams view</td><td>Teams ranked by the possession-weighted average <span class="hp">HAPM</span> of their players, which compares rosters. Click a team to see its players.</td>
@@ -415,7 +418,8 @@ function setSeg(id, attr, val) { [...$(id).children].forEach(x => x.classList.to
 async function init() {
   S.meta = await (await fetch(`${ROOT}data/index.json`)).json();
   $("cmplink").href = `${ROOT}compare/`;
-  try { S.slugs = await (await fetch(`${ROOT}data/slugs.json`)).json(); } catch { S.slugs = {}; }   // {pid: [name, slug]} for player links
+  try { S.slugs = await (await fetch(`${ROOT}data/slugs.json`)).json(); } catch { S.slugs = {}; }
+  try { S.OM = await (await fetch(`${ROOT}data/onemate.json`)).json(); } catch { S.OM = null; }   // {pid: [name, slug]} for player links
   const ss = S.meta.seasons.map(s => s.season);
   for (const s of ss.slice().reverse()) { $("from").add(new Option(s, s)); $("to").add(new Option(s, s)); }
   const full = PAGE_SEASON || (ss.includes(S.meta.current?.season) ? S.meta.current.season : ss[ss.length - 1]);   // opens on the season in progress
@@ -486,6 +490,7 @@ function players() {                 // one row per player over the selected sea
     let m = M.get(r.i); if (!m) { m = { i:r.i, n:r.n, teams:new Set(), pos:r.pos, p:0, fp:0, tp:0, sh:null, s:{} }; M.set(r.i, m); }
     m.tp += r.tp || 0; m.sh = r.sh ? r.sh[v] : null;
     r.t.split("/").forEach(t => m.teams.add(t)); if (r.pos) m.pos = r.pos; if (r.f) m.fp += r.p;
+    const om = S.OM && S.OM.seasons[d.season] && S.OM.seasons[d.season][r.i]; if (om) (m.om || (m.om = [])).push([d.season, om]);
     const add = (key, val) => { if (val == null) return; const e = m.s[key] || (m.s[key] = [0, 0]); e[0] += val * r.p; e[1] += r.p; };
     add("net", r.v[v][2]); add("o", r.v[v][0]); add("d", r.v[v][1]);
     if (v === "par" && r.v[v][5] != null) m.se2 = (m.se2 || 0) + (r.p * r.v[v][5]) ** 2;   // Par +- over a season range
@@ -494,7 +499,7 @@ function players() {                 // one row per player over the selected sea
     const c = r.c && r.c[v]; if (c) TK.forEach((k, j) => add(k, c[j]));
     m.p += r.p; }
   const one = S.seasons.length === 1;   // share: the version's own for one season; his possessions / his teams' over a range
-  return { ox, rows: [...M.values()].map(m => { const o = { i:m.i, n:m.n, t:[...m.teams].join("/"), pos:m.pos, p:m.p, f:m.fp >= m.p / 2,
+  return { ox, rows: [...M.values()].map(m => { const o = { i:m.i, n:m.n, t:[...m.teams].join("/"), pos:m.pos, p:m.p, f:m.fp >= m.p / 2, om:m.om,
       sh:one ? (m.sh ?? 0) : (m.tp ? 100 * m.p / m.tp : 0) };   // YT on half his possessions or more
     for (const [key, e] of Object.entries(m.s)) o[key] = e[0] / e[1]; if (m.se2 != null) o.se = Math.sqrt(m.se2) / m.p; return o; }).map(asofRow).filter(Boolean) };
 }
@@ -556,10 +561,15 @@ function header(cols) {
   document.querySelectorAll("#th th.c").forEach(t => t.onclick = () => { const k = t.dataset.k;
     S.dir = S.sort === k ? -S.dir : (["n", "t", "pos", "rank", "best"].includes(k) ? 1 : -1); S.sort = k; render(); });
 }
+function f1(x) { return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1); }
+function omTag(list) {                 // one-teammate flag: Par +- with and without the teammate, per flagged season
+  const t = list.map(([s, e]) => `${s}: Par ${f1(e[2])} with ${e[1]} (${Math.round(100 * e[7])}% of his possessions), ${f1(e[3])} without him (${e[4].toLocaleString()} possessions). Gap ${f1(e[5])} \u00b1${e[6].toFixed(1)}.`).join(" ");
+  return `<span class="yt om" title="One teammate. ${t.replace(/"/g, "&quot;")}">1T</span>`;
+}
 function cell(c, r, P) {
   if (c.k === "rk7") { const x = r.rk7; return `<td class="rk7${x > 0 ? " up" : x < 0 ? " dn" : ""}">${x == null ? "" : x === "new" ? "new" : x > 0 ? "\u25B2" + x : x < 0 ? "\u25BC" + -x : "\u2013"}</td>`; }
   if (!c.v) { const x = r[c.k], sl = c.k === "n" && r.i && S.slugs && S.slugs[r.i];
-    return `<td class="o ${c.l ? "l" : ""} ${c.k === "n" ? "n" : ""}${c.ps ? " ps" : ""}">${c.k === "p" ? Math.round(x).toLocaleString() : sl ? `<a class="pl" href="${ROOT}player/${sl[1]}/">${x}</a>` : (x ?? "")}${c.k === "n" && r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}</td>`; }
+    return `<td class="o ${c.l ? "l" : ""} ${c.k === "n" ? "n" : ""}${c.ps ? " ps" : ""}">${c.k === "p" ? Math.round(x).toLocaleString() : sl ? `<a class="pl" href="${ROOT}player/${sl[1]}/">${x}</a>` : (x ?? "")}${c.k === "n" && r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${c.k === "n" && r.om ? omTag(r.om) : ""}</td>`; }
   if (c.plain) return `<td class="v plain">${r[c.k] == null ? "" : sg(r[c.k])}</td>`;
   const x = r[c.k], p = P ? pctOf(P[c.k], x) : null;
   const pm = S.variant === "par" && c.k === "net" && r.se != null;   // Par: +- (one standard error) in place of the percentile
@@ -678,7 +688,7 @@ function asofRow(o) {                 // board row on a past date: main value, P
   if (!asofMode()) return o;
   const p = S.BD.p[o.i], g = p && bdRow(p, S.I); if (!g) return null;
   const k = S.BD.k, last = k.thru.length - 1, tp = (S.seasons[0].team_poss || 0) * k.thru[S.I] / Math.max(k.thru[last], 1);
-  const r = { i:o.i, n:o.n, t:g[1] || o.t, pos:o.pos, f:o.f, p:g[12], sh:tp ? 100 * g[12] / tp : 0, net:bdVal(p, S.I, S.variant), th:g[11] };
+  const r = { i:o.i, n:o.n, t:g[1] || o.t, pos:o.pos, f:o.f, om:o.om, p:g[12], sh:tp ? 100 * g[12] / tp : 0, net:bdVal(p, S.I, S.variant), th:g[11] };
   if (S.variant === "par") r.se = g[10];
   return r.net == null ? null : r;
 }
