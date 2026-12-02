@@ -325,6 +325,7 @@
 <div class="bar">
   <label>Seasons <select id="from"></select></label><label>to <select id="to"></select></label>
   <label>Version <select id="variant"></select></label>
+  <label title="Per 100: points per 100 possessions he is on the floor. Minutes-weighted: the same value times his share of his team's possessions (capped at 100%), so it counts how much he played and the minimum can stay at 0%.">Units <select id="unit"><option value="rate">Per 100</option><option value="mw">Minutes-weighted</option></select></label>
   <label id="asofl" title="The board as it stood after that day's games. Past seasons use that season's full-season expectations for the other nine players (who led looking back, not what was known then).">On <input type="date" id="asof"> <button id="asofx" class="lnk" title="Back to the latest date">Latest</button></label>
   <label>Position <select id="pos"><option value="">All</option><option value="G">Guards</option><option value="W">Wings</option><option value="B">Bigs</option>
     <option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select></label>
@@ -376,7 +377,7 @@
 <script>
 const ROOT = document.body.dataset.root || "", PAGE_SEASON = document.body.dataset.season || "";
 const stampTxt = c => (c.updated ? `Updated ${new Date(c.updated).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })} \u00b7 ` : "") + `${c.season}: ${c.games} games`;
-const S = { meta:null, cache:{}, variant:"hapm", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true }, showF:false, filt:{},
+const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true }, showF:false, filt:{},
   bd:{}, BD:null, help:null, asof:"", I:-1, rw:7, rdir:1, bg:"n", rv:"", cv:"", prev2:{}, prev2v:{}, hzA:"", hzB:"", bdv:{}, bdq:{},
   mvOpen:Object.fromEntries([1, 2].map(k => { try { return [k, localStorage.getItem("hapm_mv" + k) === "1"]; } catch (e) { return [k, false]; } })),
   runOpen:(() => { try { return localStorage.getItem("hapm_run") !== "0"; } catch (e) { return true; } })() };   // bd: data/games/bydate/<season>.json cache; I: as-of date index
@@ -441,6 +442,9 @@ async function init() {
   $("from").onchange = () => { $("to").value = $("from").value; load(true); };          // one season unless "to" is widened by hand
   $("to").onchange = () => { if ($("to").value < $("from").value) $("from").value = $("to").value; load(true); };
   $("variant").onchange = e => { S.variant = e.target.value; render(); };
+  // Units: minutes-weighted = value x share of team possessions; the minimum possessions default drops to 0%.
+  if (H.u === "mw") S.unit = "mw"; $("unit").value = S.unit;
+  $("unit").onchange = e => { S.unit = e.target.value; if (!S.mpUser) $("mp").value = S.unit === "mw" ? 0 : (S.meta.default_share ?? 30); render(); };
   $("asof").onchange = () => { S.asof = $("asof").value; render(); };
   $("asofx").onclick = e => { e.preventDefault(); S.asof = ""; render(); };
   for (const id of ["pos", "team", "q"]) $(id).oninput = render;
@@ -475,7 +479,7 @@ async function load(resetMp) {
   const one = S.range.length === 1;
   S.BD = one ? await bydate(S.range[0]) : null;
   if (S.open.th) await loadHelp();
-  if (resetMp && !S.mpUser) $("mp").value = S.meta.default_share ?? 30;
+  if (resetMp && !S.mpUser) $("mp").value = S.unit === "mw" ? 0 : (S.meta.default_share ?? 30);
   $("csv").href = `${ROOT}data/${S.range[S.range.length - 1]}.csv`; $("csv").style.display = one ? "" : "none";
   const teams = new Set(); S.seasons.forEach(d => d.rows.forEach(r => r.t.split("/").forEach(t => teams.add(t))));
   const cur = $("team").value; $("team").innerHTML = '<option value="">All teams</option>' + [...teams].sort().map(t => `<option>${t}</option>`).join("");
@@ -588,6 +592,11 @@ function teamAvgs(pool, cols, single) {   // possession-weighted average per tea
     for (const c of cols) if (c.v) o[c.k] = e.s[c.k] / e.w; return o; });
 }
 
+const MW_KEEP = new Set(["i", "n", "t", "pos", "p", "f", "om", "sh", "th", "rank", "rk7", "tp"]);   // context, not ratings: not scaled
+function mwScale(rows) {             // minutes-weighted: every rating column x his share of team possessions (0-1), so splits still add up
+  for (const r of rows) { const f = Math.min(1, Math.max(0, (r.sh || 0) / 100));
+    for (const k of Object.keys(r)) if (!MW_KEEP.has(k) && typeof r[k] === "number") r[k] *= f; }
+}
 function passF(r) {                 // column filters: values in points (Poss in possessions); blank = no limit
   for (const [k, [a, b]] of Object.entries(S.filt)) { const x = r[k];
     if (a !== "" && !isNaN(+a) && !(x != null && x >= +a)) return false;
@@ -597,11 +606,12 @@ function passF(r) {                 // column filters: values in points (Poss in
 function render() {
   asofSync(); syncChips();
   $("fbtn").classList.toggle("on", S.showF); $("fclr").style.display = Object.keys(S.filt).length ? "" : "none";
-  const st = { from:$("from").value, to:$("to").value, v:S.variant, view:S.view, pos:$("pos").value, team:$("team").value, mp:$("mp").value,
+  const st = { from:$("from").value, to:$("to").value, v:S.variant, u:S.unit === "mw" ? "mw" : "", view:S.view, pos:$("pos").value, team:$("team").value, mp:$("mp").value,
     on:asofMode() ? S.asof : "", rw:S.rw === 7 ? "" : S.rw, rv:S.rv, cv:S.cv, hza:S.hzA, hzb:S.hzB,
     cols:Object.keys(S.open).filter(g => S.open[g]).join(","), flt:Object.entries(S.filt).map(([k, [a, b]]) => `${k}:${a}:${b}`).join(",") };
   history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(st).filter(([k, x]) => x || k === "cols")).toString());
-  const { ox, rows } = players(), mp = +$("mp").value || 0, pos = $("pos").value, tm = $("team").value, q = $("q").value.toLowerCase();
+  const { ox, rows } = players(); if (S.unit === "mw") mwScale(rows);
+  const mp = +$("mp").value || 0, pos = $("pos").value, tm = $("team").value, q = $("q").value.toLowerCase();
   const posOk = r => !pos || (GRP[pos] ? GRP[pos].includes(r.pos) : r.pos === pos);
   const pool = rows.filter(r => r.sh >= mp), P = {};
   const tpAll = S.seasons.reduce((a, d) => a + (d.team_poss || 0), 0);
@@ -627,7 +637,7 @@ function render() {
     html += `<tr class="agg">` + cols.map(c => cell(c, a, Q)).join("") + "</tr>";
   }
   $("rows").innerHTML = html;
-  $("ttl").textContent = `NBA HAPM leaders, ${rangeTxt}${onTxt}`;
+  $("ttl").textContent = `NBA HAPM leaders, ${rangeTxt}${onTxt}${S.unit === "mw" ? ", minutes-weighted" : ""}`;
   pulse(pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))), rows.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))));
   $("status").innerHTML = `${rangeTxt}${onTxt}${posTxt} \u00b7 ${VL(S.variant)} \u00b7 ${show.length} players ${mp ? `on the floor for ${mp}%+ of their team's possessions` : "who played"}` +
     (tm ? ` \u00b7 team line percentiles rank ${tm} among all teams` : "");
@@ -697,7 +707,8 @@ function rankChange(pool, rk) {       // 7d column: rank 7 days before the as-of
   const D = S.BD; if (!D || S.variant === "2y" || S.range.length !== 1) return false;
   if (!asofMode() && !(S.meta.current && S.range[0] === S.meta.current.season)) return false;   // finished season: only on a picked date
   const J = dIdx(D, dMinus(D.dates[S.I], 7)); if (J < 0) return false;
-  const old = pool.map(r => [r.i, bdVal(D.p[r.i], J, S.variant)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+  const mwf = r => S.unit === "mw" ? Math.min(1, Math.max(0, (r.sh || 0) / 100)) : 1;   // minutes-weighted: today's share on both dates
+  const old = pool.map(r => [r.i, bdVal(D.p[r.i], J, S.variant), mwf(r)]).filter(x => x[1] != null).map(x => [x[0], x[1] * x[2]]).sort((a, b) => b[1] - a[1]);
   const ork = new Map(old.map((x, i) => [x[0], i + 1]));
   for (const r of pool) { const a = ork.get(r.i); r.rk7 = a == null ? "new" : a - rk.get(r.i); }
   return true;
