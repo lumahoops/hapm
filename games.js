@@ -7,7 +7,8 @@
 // Formulas (open source, same as hapm-v2/js/par.js):
 //   Par ± = sum Ro / sum Wo + sum Rd / sum Wd
 //   SE^2  = sum over seasons s [kappa_s Wo_s / Wo^2 + kappa_d_s Wd_s / Wd^2 + c_s sh_s^2], sh_s = season s's share of the possessions
-//   HAPM  = center + B (Par - center), B = tau2 / (tau2 + SE^2); center read on the season's curve at log(poss x pace)
+//   HAPM  = center + B (Par - center); B = hapmB(): tau2 / (tau2 + SE^2) with the normal shape (HAPM 1.0), the Student t
+//           shape of HAPM 1.2 when _ctx.json has "tails"; center read on the season's curve at log(poss x pace)
 //   Time decay: this season's Par to date pooled with each earlier season's Par, weights td15^(seasons back) / SE^2, one shrink.
 (() => {
 const G = { L: null, C: null, st: {}, stP: null, open: null, prep: {} };
@@ -41,6 +42,17 @@ function poolRows(rows) { const m = new Map(); for (const r of rows) if (r.sums)
 // ---------------------------------------------------------------- HAPM (time decay) as of a game
 function interp(x, xs, ys) { if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
   let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; } return ys[lo] + ((ys[hi] - ys[lo]) * (x - xs[lo])) / (xs[hi] - xs[lo]); }
+function hapmB(x, v, tau2, seCur, P) {   // HAPM shrink factor. No "tails" in the data = HAPM 1.0 (normal shape). HAPM 1.2:
+  // Student t shape, variance tau2, nu = P.nu * max(1, seCur / P.se_full)^P.power (seCur = his Par SE this season); posterior
+  // mean on 801 points over x +- 8 SE (as _hapm_board.beff). x = value minus center, v = its sampling variance.
+  const bn = tau2 / (tau2 + v);
+  if (!P || !P.nu || Math.abs(x) < 1e-9) return bn;
+  const nu = P.nu * Math.max(1, seCur / P.se_full) ** P.power, sd = Math.sqrt(v), sc2 = tau2 * (nu - 2) / nu;
+  const L = new Float64Array(801); let m = -Infinity;
+  for (let i = 0; i < 801; i++) { const d = x + sd * (i / 50 - 8); L[i] = -(nu + 1) / 2 * Math.log1p(d * d / (sc2 * nu)) - 0.5 * (x - d) ** 2 / v; if (L[i] > m) m = L[i]; }
+  let sw = 0, sx = 0; for (let i = 0; i < 801; i++) { const w = Math.exp(L[i] - m); sw += w; sx += w * (x + sd * (i / 50 - 8)); }
+  return sx / sw / x;
+}
 function hapmTD(s, cur, date) {      // cur = his Par to date this season {o, d, se, poss}
   const c = G.C.seasons[s]; if (!c || !cur) return null;
   const th = c.through; let lo = 0, hi = th.length; while (lo < hi) { const m = (lo + hi) >> 1; if (th[m][0] <= date) lo = m + 1; else hi = m; }
@@ -49,10 +61,10 @@ function hapmTD(s, cur, date) {      // cur = his Par to date this season {o, d,
   const iY = G.C.order.indexOf(s); let sw = 0, sv = 0, s2 = 0;
   const blocks = [{ v: cur.o + cur.d, se: cur.se, back: 0 }];
   for (const [s2l, T] of Object.entries(G.tot)) { const j = G.C.order.indexOf(s2l); if (j >= 0 && j < iY && T) blocks.push({ v: T.par, se: T.se, back: iY - j }); }
-  const B1 = c.tau2 / (c.tau2 + cur.se * cur.se);
-  if (B1 >= 1 - 1e-9 || blocks.length === 1) return mu + B1 * (cur.o + cur.d - mu);
+  let B1 = c.tau2 / (c.tau2 + cur.se * cur.se);
+  if (B1 >= 1 - 1e-9 || blocks.length === 1) { if (B1 < 1 - 1e-9) B1 = hapmB(cur.o + cur.d - mu, cur.se * cur.se, c.tau2, cur.se, G.C.tails); return mu + B1 * (cur.o + cur.d - mu); }
   for (const b of blocks) { const w = G.C.td15 ** b.back / (b.se * b.se); sw += w; sv += w * b.v; s2 += w * w * b.se * b.se; }
-  const B = c.tau2 / (c.tau2 + s2 / (sw * sw)); return mu + B * (sv / sw - mu);
+  const B = hapmB(sv / sw - mu, s2 / (sw * sw), c.tau2, cur.se, G.C.tails); return mu + B * (sv / sw - mu);
 }
 
 // ---------------------------------------------------------------- columns (key, header, value, cell, default on, tip)
