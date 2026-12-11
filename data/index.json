@@ -176,9 +176,9 @@
   },
   {
    "season": "2026-27",
-   "players": 399,
+   "players": 404,
    "qualified_poss": 400,
-   "team_poss": 2183
+   "team_poss": 2266
   }
  ],
  "variants": [
@@ -198,7 +198,7 @@
  "current": {
   "season": "2026-27",
   "through_game": 1230,
-  "games": 341,
-  "updated": "2026-12-10T08:12Z"
+  "games": 354,
+  "updated": "2026-12-11T08:16Z"
  }
 }
