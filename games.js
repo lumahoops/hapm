@@ -450,14 +450,51 @@ function stintSeason(s) {
   })();
   return G.stS[s];
 }
+// per-team slices (data/stints/t/<season>/<TEAM>.bin + index.json, _export_hapm_slices.py, 2026-12-15): a player's view loads
+// only his teams' rows instead of the whole league season. The season object keeps every array at full season length (row
+// numbers as in data/stints/<season>.bin), so sides, box and own counts index rows exactly as with the full file; rows not
+// loaded have pl = 65535 and ex = NaN. index.json also carries the league rates (boxSeason) and team ratings (teamRanks)
+// computed from every row. Seasons without slices fall back to the full file.
+G.stI = {}; G.stT = {};
+function stintIndex(s) {                   // null = no slices (or stale ones: their game count differs from <season>.json)
+  if (!(s in G.stI)) G.stI[s] = Promise.all([fetch(`${ROOT}data/stints/t/${s}/index.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null),
+    fetch(`${ROOT}data/stints/${s}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null)])
+    .then(([I, info]) => (I && info && I.ng === info.games.length ? Object.assign(I, { info }) : null));
+  return G.stI[s]; }
+async function seasonFor(s, teams) {        // teams: the teams whose rows are needed (null = every team)
+  const I = await stintIndex(s); if (!I) return stintSeason(s);
+  const [M] = await Promise.all([stintMeta(), stintPlayers()]);
+  if (!G.stT[s]) G.stT[s] = Promise.resolve(I.info).then((info) => {
+    const n = I.n, o = { n, info, I, have: new Set(), load: {}, seen: new Uint8Array(n), gidIx: new Map(info.games.map((g, i) => [g[0], i])), byGi: new Map() };
+    for (const [name, dt, k] of M.row_layout) o[name] = new TYPES[dt](n * k);
+    o.pl.fill(65535); o.ex.fill(NaN); G.box[s] = new Uint8Array(n * 10); G.lgb[s] = I.lg; if (I.own) G.own[s] = new Uint8Array(n * 15);
+    return o; });
+  const S = await G.stT[s], want = (teams || I.teams).filter((t) => I.teams.includes(t));
+  await Promise.all(want.map((t) => S.load[t] || (S.load[t] = fetch(`${ROOT}data/stints/t/${s}/${t}.bin`).then((x) => { if (!x.ok) throw 0; return x.arrayBuffer(); })
+    .then((buf) => sliceMerge(S, M, buf, s, t)))));
+  return S;
+}
+function sliceMerge(S, M, buf, s, t) {
+  const k = new DataView(buf).getUint32(0, true), idx = new Uint32Array(buf, 4, k); let pos = 4 + 4 * k;
+  for (const [name, dt, w] of M.row_layout) { pos += (4 - (pos % 4)) % 4; const T = TYPES[dt], a = new T(buf, pos, k * w), A = S[name];
+    if (w === 1) for (let i = 0; i < k; i++) A[idx[i]] = a[i]; else for (let i = 0; i < k; i++) A.set(a.subarray(i * w, i * w + w), idx[i] * w);
+    pos += k * w * T.BYTES_PER_ELEMENT; }
+  const B = new Uint8Array(buf, pos, k * 10), GB = G.box[s]; pos += k * 10; for (let i = 0; i < k; i++) GB.set(B.subarray(i * 10, i * 10 + 10), idx[i] * 10);
+  if (S.I.own) { const O = new Uint8Array(buf, pos, k * 15), GO = G.own[s]; for (let i = 0; i < k; i++) GO.set(O.subarray(i * 15, i * 15 + 15), idx[i] * 15); }
+  const touched = new Set();
+  for (let i = 0; i < k; i++) { const q = idx[i]; if (S.seen[q]) continue; S.seen[q] = 1; const g = S.gi[q]; let a = S.byGi.get(g); if (!a) S.byGi.set(g, (a = [])); a.push(q); touched.add(g); }
+  for (const g of touched) S.byGi.get(g).sort((x, y) => x - y);
+  S.have.add(t);
+}
+async function rosterTeams(s, pid) { const I = await stintIndex(s); return I ? I.roster[pid] || [] : null; }
 const clock = (el) => { const per = el >= 2880 ? 5 + Math.floor((el - 2880) / 300) : 1 + Math.floor(el / 720), end = el >= 2880 ? 2880 + (per - 4) * 300 : per * 720, left = end - el;
   return { per, lab: per <= 4 ? `Q${per}` : `OT${per - 4}`, clk: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }; };
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 async function openGame(gid, tr) {
   const r = ROWS.find((x) => x.gid === gid); if (!r) return;
-  const ncol = tr.children.length, det = document.createElement("tr"); det.className = "gdet"; det.innerHTML = `<td colspan="${ncol}"><div class="gbox">Loading the game (first game of a season loads its stint file)\u2026</div></td>`;
+  const ncol = tr.children.length, det = document.createElement("tr"); det.className = "gdet"; det.innerHTML = `<td colspan="${ncol}"><div class="gbox">Loading the game\u2026</div></td>`;
   tr.after(det);
-  let SS, P; try { [SS, P] = await Promise.all([stintSeason(r.s), stintPlayers()]); if (!SS.gidIx.has(gid)) throw 0; }
+  let SS, P; try { [SS, P] = await Promise.all([seasonFor(r.s, r.team ? [r.team] : null), stintPlayers()]); if (!SS.gidIx.has(gid)) throw 0; }
   catch (e) { det.querySelector(".gbox").innerHTML = "No stint data for this game."; return; }
   const me = P.indexOf(PID), name = (pid) => (S.slugs[pid] ? S.slugs[pid][0] : String(pid)), link = (pid) => S.slugs[pid] ? `<a href="${ROOT}player/${S.slugs[pid][1]}/">${esc(last(name(pid)))}</a>` : esc(pid);
   const myHome = r.home ? 1 : 0;
@@ -543,7 +580,7 @@ const COL = ["#B5577A", "#8a8d94", "#2f6f9f", "#c08a1e", "#4b8a52", "#7b5ea7", "
 G.sides = {};
 async function sidesFor(s, pid = PID) {
   const key = s + ":" + pid; if (G.sides[key]) return G.sides[key];
-  const [SS, P] = await Promise.all([stintSeason(s), stintPlayers()]); const me = P.indexOf(pid), out = [];
+  const [SS, P] = await Promise.all([rosterTeams(s, pid).then((t) => seasonFor(s, t)), stintPlayers()]); const me = P.indexOf(pid), out = [];
   if (me < 0) return (G.sides[key] = out);
   const games = SS.info.games, teams = SS.info.teams;
   for (let q = 0, N = SS.n; q < N; q++) {
@@ -562,7 +599,7 @@ async function sidesFor(s, pid = PID) {
 G.offs = {};
 async function offSidesFor(s, mine) {        // mine = his on-floor sides that season (games + his team in each game)
   const key = s + ":" + PID; if (G.offs[key]) return G.offs[key];
-  const [SS, P] = await Promise.all([stintSeason(s), stintPlayers()]), me = P.indexOf(PID), out = [], games = SS.info.games, teams = SS.info.teams, tm = new Map();
+  const [SS, P] = await Promise.all([seasonFor(s, [...new Set(mine.map((d) => d.team))]), stintPlayers()]), me = P.indexOf(PID), out = [], games = SS.info.games, teams = SS.info.teams, tm = new Map();
   for (const d of mine) tm.set(d.gid, d.team);
   for (const [gid, team] of tm) { const gi = SS.gidIx.get(gid); if (gi == null) continue;
     for (const q of SS.byGi.get(gi) || []) { const b = q * 10; let here = false; for (let j = 0; j < 10; j++) if (SS.pl[b + j] === me) { here = true; break; } if (here) continue;
@@ -578,8 +615,8 @@ async function offSidesFor(s, mine) {        // mine = his on-floor sides that s
 G.own = {};
 function ownSeason(s) {
   if (!G.ownP) G.ownP = {};
-  if (!G.ownP[s]) G.ownP[s] = fetch(`${ROOT}data/stints/${s}.own.bin`).then((x) => { if (!x.ok) throw 0; return x.arrayBuffer(); })
-    .then((buf) => { const n = new DataView(buf).getUint32(0, true); G.own[s] = new Uint8Array(buf, 4, n * 15); }).catch(() => {});
+  if (!G.ownP[s]) G.ownP[s] = stintIndex(s).then((I) => (I ? seasonFor(s, []).then(() => {}) : fetch(`${ROOT}data/stints/${s}.own.bin`).then((x) => { if (!x.ok) throw 0; return x.arrayBuffer(); })
+    .then((buf) => { const n = new DataView(buf).getUint32(0, true); G.own[s] = new Uint8Array(buf, 4, n * 15); }))).catch(() => {});
   return G.ownP[s];
 }
 const ownGet = (O, q, k, c) => { const i = k * 6 + c, b = O[q * 15 + (i >> 1)]; return i & 1 ? b >> 4 : b & 15; };
@@ -616,7 +653,8 @@ G.pctS = {}; G.pctSpan = {};
 const BXK = ["o_rim", "o_mid", "o_r3", "o_fta", "o_tov", "o_orb", "d_rim", "d_mid", "d_r3", "d_fta", "d_tov", "d_drb"];
 async function pctSeason(s) {
   const key = s + (Q.ow ? ":own" : ""); if (G.pctS[key]) return G.pctS[key];
-  await boxSeason(s); if (Q.ow) await ownSeason(s); const OW = Q.ow ? G.own[s] : null; const [SS, P] = await Promise.all([stintSeason(s), stintPlayers()]), B = G.box[s], L = G.lgb[s]; if (!B || !L) return (G.pctS[key] = {});
+  const [SS, P] = await Promise.all([seasonFor(s, null), stintPlayers()]);      // every row of the season (all slices)
+  await boxSeason(s); if (Q.ow) await ownSeason(s); const OW = Q.ow ? G.own[s] : null, B = G.box[s], L = G.lgb[s]; if (!B || !L) return (G.pctS[key] = {});
   const NP = P.length, C = [new Float64Array(NP * 10), new Float64Array(NP * 10)], W = [new Float64Array(NP), new Float64Array(NP)], OC = OW ? new Float64Array(NP * 6) : null, OM = OW ? new Float64Array(NP) : null;
   for (let q = 0; q < SS.n; q++) { const b = q * 10, w = SS.P[q], ms = OW ? miss(B, b) : 0;
     for (let j = 0; j < 10; j++) { const side = j < 5 ? 0 : 1, pi = SS.pl[b + j], c = C[side], o = pi * 10; W[side][pi] += w; for (let k = 0; k < 10; k++) c[o + k] += B[b + k];
@@ -640,10 +678,10 @@ G.box = {};
 G.lgb = {};
 function boxSeason(s) {
   if (!G.boxP) G.boxP = {};
-  if (!G.boxP[s]) G.boxP[s] = Promise.all([fetch(`${ROOT}data/stints/${s}.box.bin`).then((x) => { if (!x.ok) throw 0; return x.arrayBuffer(); }), stintSeason(s)])
+  if (!G.boxP[s]) G.boxP[s] = stintIndex(s).then((I) => (I ? seasonFor(s, []).then(() => {}) : Promise.all([fetch(`${ROOT}data/stints/${s}.box.bin`).then((x) => { if (!x.ok) throw 0; return x.arrayBuffer(); }), stintSeason(s)])
     .then(([buf, SS]) => { const n = new DataView(buf).getUint32(0, true), B = new Uint8Array(buf, 4, n * 10), c = new Float64Array(10); let P = 0, ms = 0;
       for (let q = 0; q < n; q++) { for (let j = 0; j < 10; j++) c[j] += B[q * 10 + j]; P += SS.P[q]; ms += miss(B, q * 10); }
-      G.lgb[s] = { r: [...c].map((x) => x / P), orb: c[9] / ms }; G.box[s] = B; }).catch(() => {});      // league rates: every stint that season
+      G.lgb[s] = { r: [...c].map((x) => x / P), orb: c[9] / ms }; G.box[s] = B; }))).catch(() => {});      // league rates: every stint that season
   return G.boxP[s];
 }
 const miss = (B, b) => B[b] + B[b + 2] + B[b + 4] - B[b + 1] / 2 - B[b + 3] / 2 - B[b + 5] / 3;   // missed field goals
@@ -683,6 +721,10 @@ async function traits() {
 G.tr = {};
 async function teamRanks(s) {               // full-season team ratings from the stints (per 100 vs league): offense, defense, net + ranks
   if (G.tr[s]) return G.tr[s];
+  const I = await stintIndex(s);
+  if (I) { const R = {}; for (const [t, [off, def]] of Object.entries(I.tr)) R[t] = { off, def, net: off + def, rk: {} };
+    const n = Object.keys(R).length; for (const st of ["off", "def", "net"]) Object.keys(R).sort((x, y) => R[y][st] - R[x][st]).forEach((t, i) => R[t].rk[st] = i + 1);
+    return (G.tr[s] = { R, n }); }
   const SS = await stintSeason(s), T = SS.info.teams, a = T.map(() => [0, 0, 0, 0]);
   for (let q = 0; q < SS.n; q++) { const P = SS.P[q], y = SS.y[q]; a[SS.to[q]][0] += P * y; a[SS.to[q]][1] += P; a[SS.td[q]][2] -= P * y; a[SS.td[q]][3] += P; }
   const R = {}; T.forEach((t, i) => { if (a[i][1] > 0 && a[i][3] > 0) { const off = a[i][0] / a[i][1], def = a[i][2] / a[i][3]; R[t] = { off, def, net: off + def, rk: {} }; } });
