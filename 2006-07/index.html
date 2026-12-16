@@ -12,13 +12,13 @@
 <meta property="og:title" content="NBA Plus-Minus Leaders, 2006-07 Season | HAPM">
 <meta property="og:description" content="2006-07 NBA HAPM (held-out adjusted plus-minus) leaders: Tim Duncan +10.31, Steve Nash +9.80, Dirk Nowitzki +8.97. Offense, defense, shot value and possession value for 241 players with 30%+ of their team&#x27;s possessions.">
 <meta property="og:url" content="https://hapm.github.lumahoops.org/2006-07/">
-<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261215">
+<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261216">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NBA Plus-Minus Leaders, 2006-07 Season | HAPM">
 <meta name="twitter:description" content="2006-07 NBA HAPM (held-out adjusted plus-minus) leaders: Tim Duncan +10.31, Steve Nash +9.80, Dirk Nowitzki +8.97. Offense, defense, shot value and possession value for 241 players with 30%+ of their team&#x27;s possessions.">
-<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261215">
+<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261216">
 <script>try{var m=localStorage.getItem('hapm_mode');if(m==='graphite'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='graphite'}catch(e){}</script>
 <style>
   :root { --rose:#B5577A; --rose-tint:#F7E4EA; --rose-line:#E8C3CF; --ink:#16181d; --mute:#5f636b; --line:#d9dbe0; --head:#E9EAEC; --zebra:#EDEDEF; --bg:#F1F1F1; --card:#F9F9F9; }
@@ -332,7 +332,7 @@
   <label title="Minimum share of his team's possessions he was on the floor for, weighted the way the version weights seasons, counting only seasons since he entered the league. 0% shows everyone who played.">Min poss <input type="range" id="mp" min="0" max="100" step="1"> <span id="mpv"></span></label>
   <input type="search" id="q" placeholder="Search player">
   <span class="seg" id="view"><button data-v="p" class="on">Players</button><button data-v="t">Teams</button></span>
-  <label>Columns <span class="chips" id="open"><button data-g="od">Off / Def</button><button data-g="sv">Shot value</button><button data-g="zn">Zones</button><button data-g="pv">Possession value</button><button data-g="th">Team help</button></span></label>
+  <label>Columns <span class="chips" id="open"><button data-g="od">Off / Def</button><button data-g="sv">Shot value</button><button data-g="zn">Zones</button><button data-g="pv">Possession value</button><button data-g="th">Team help</button><button data-g="op">Opponents</button></span></label>
   <span class="chips"><button id="fbtn" title="Show minimum / maximum boxes under each column">Filters</button><button id="fclr" title="Clear all column filters" style="display:none">Clear filters</button></span>
   <a class="btn" id="csv" href="#">CSV</a>
 </div>
@@ -361,6 +361,8 @@
     <td class="t">Columns</td><td>The buttons show or hide each group. The table opens with <span class="hp">HAPM</span>, Off and Def.</td></tr>
 <tr><td class="t">Filters</td><td>Minimum (&ge;) and maximum (&le;) boxes under each column, in points per 100 possessions (Poss in possessions). Rank and percentiles still count every player.</td>
     <td class="t">Team help</td><td>The margin per 100 possessions his stints were expected to produce with an average player in his place: his teammates' ratings minus his opponents'. High means strong help; low means he played with little. Sort it either way.</td></tr>
+<tr><td class="t">Opponents</td><td>How strong the five players across from him were, per 100 possessions, from the same ratings as Team help. 0 is the league's average opponents; high means tougher lineups, such as a starter whose minutes line up with the other team's best players.</td>
+    <td class="t">Versions</td><td>Team help and Opponents follow the selected version: 1-year and Par use that season, 2-year pools two seasons by possessions, and time decay weights earlier seasons the way <span class="hp">HAPM</span> time decay does.</td></tr>
 <tr><td class="t">On a date</td><td>The board as it stood after that day's games, one season at a time (<span class="hp">HAPM</span> time decay, 1-year and Par). Past seasons use that season's full-season expectations, so they show who led looking back, not what was known then.</td>
     <td class="t">7d</td><td>Rank change over the last 7 days among the players shown.</td></tr>
 <tr><td class="t">Risers</td><td>The biggest change in the selected version over the last 7, 14, 30 or 90 days, among players on the board who played in that span.</td>
@@ -376,7 +378,7 @@
 <script>
 const ROOT = document.body.dataset.root || "", PAGE_SEASON = document.body.dataset.season || "";
 const stampTxt = c => (c.updated ? `Updated ${new Date(c.updated).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })} \u00b7 ` : "") + `${c.season}: ${c.games} games`;
-const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true }, showF:false, filt:{},
+const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true, op:true }, showF:false, filt:{},
   bd:{}, BD:null, help:null, asof:"", I:-1, rw:7, rdir:1, bg:"n", rv:"", cv:"", prev2:{}, prev2v:{}, hzA:"", hzB:"", bdv:{}, bdq:{},
   mvOpen:Object.fromEntries([1, 2].map(k => { try { return [k, localStorage.getItem("hapm_mv" + k) === "1"]; } catch (e) { return [k, false]; } })),
   runOpen:(() => { try { return localStorage.getItem("hapm_run") !== "0"; } catch (e) { return true; } })() };   // bd: data/games/bydate/<season>.json cache; I: as-of date index
@@ -461,9 +463,9 @@ function syncChips() {               // shot / possession columns exist for ever
   const dm = asofMode();                // on a past date only the main value and team help exist
   [...$("open").children].forEach(b => { const g = b.dataset.g, t = g !== "od";
     b.classList.toggle("on", S.open[g] && (!t || tree) && (!dm || g === "th")); b.disabled = (t && !tree) || (g === "zn" && !S.open.sv) || (dm && g !== "th");
-    b.title = dm && g !== "th" ? "Not available on a past date" : g === "th" ? "Team help: the margin per 100 his stints were expected to produce with an average player in his place" : ""; });
+    b.title = dm && g !== "th" ? "Not available on a past date" : g === "th" ? "Team help: the margin per 100 his stints were expected to produce with an average player in his place" : g === "op" ? "Opponents: how strong the five players across from him were, per 100 possessions (0 = league average)" : ""; });
 }
-async function toggle(g) { S.open[g] = !S.open[g]; if (g === "zn" && S.open.zn) S.open.sv = true; if (g === "th" && S.open.th) await loadHelp();
+async function toggle(g) { S.open[g] = !S.open[g]; if (g === "zn" && S.open.zn) S.open.sv = true; if ((g === "th" || g === "op") && S.open[g]) await loadHelp();
   if (S.open[g] && (g === "sv" || g === "zn" || g === "pv")) pzShut(); render(); }
 function pzShut() { S.runOpen = false; S.mvOpen[1] = S.mvOpen[2] = false; }   // wide board: risers, fallers and the running chart fold (this visit only; saved choices unchanged)
 
@@ -479,7 +481,7 @@ async function load(resetMp) {
   S.range = ss.slice(a, b + 1); S.seasons = await Promise.all(S.range.map(season));
   const one = S.range.length === 1;
   S.BD = one ? await bydate(S.range[0]) : null;
-  if (S.open.th) await loadHelp();
+  if (S.open.th || S.open.op) await loadHelp();
   if (resetMp && !S.mpUser) $("mp").value = S.unit === "mw" ? 0 : (S.meta.default_share ?? 30);
   $("csv").href = `${ROOT}data/${S.range[S.range.length - 1]}.csv`; $("csv").style.display = one ? "" : "none";
   const teams = new Set(); S.seasons.forEach(d => d.rows.forEach(r => r.t.split("/").forEach(t => teams.add(t))));
@@ -501,7 +503,8 @@ function players() {                 // one row per player over the selected sea
     add("net", r.v[v][2]); add("o", r.v[v][0]); add("d", r.v[v][1]);
     if (v === "par" && r.v[v][5] != null) m.se2 = (m.se2 || 0) + (r.p * r.v[v][5]) ** 2;   // Par +- over a season range
     ox.forEach((x, j) => add("x" + (j + 1), r.v[x] ? r.v[x][2] : null));
-    const hh = S.help && S.help[d.season] && S.help[d.season][r.i]; if (hh) add("th", hh[0]);
+    const cx = ctxV(d.season, r.i, v), hh = S.help && S.help[d.season] && S.help[d.season][r.i];
+    if (cx) { add("th", cx.th); add("op", cx.op); } else if (hh) add("th", hh[0]);
     const c = r.c && r.c[v]; if (c) TK.forEach((k, j) => add(k, c[j]));
     m.p += r.p; }
   const one = S.seasons.length === 1;   // share: the version's own for one season; his possessions / his teams' over a range
@@ -541,6 +544,7 @@ function valueCols(ox) {
       {k:"dreb",t:"D Reb",v:1,lv:3,path:RET,h:"Defensive rebounding impact"});
   }
   if (S.open.th) cols.push(TH_COL);
+  if (S.open.op) cols.push(OP_COL);
   return cols;
 }
 const lvCls = c => (c.lv === 1 && !c.nb ? " tp" : c.lv === 2 ? " sb" : "") + (c.lv ? ` l${c.lv}` : "");
@@ -593,7 +597,7 @@ function teamAvgs(pool, cols, single) {   // possession-weighted average per tea
     for (const c of cols) if (c.v) o[c.k] = e.s[c.k] / e.w; return o; });
 }
 
-const MW_KEEP = new Set(["i", "n", "t", "pos", "p", "f", "om", "sh", "th", "rank", "rk7", "tp"]);   // context, not ratings: not scaled
+const MW_KEEP = new Set(["i", "n", "t", "pos", "p", "f", "om", "sh", "th", "op", "rank", "rk7", "tp"]);   // context, not ratings: not scaled
 function mwScale(rows) {             // minutes-weighted: every rating column x his share of team possessions (0-1), so splits still add up
   for (const r of rows) { const f = Math.min(1, Math.max(0, (r.sh || 0) / 100));
     for (const k of Object.keys(r)) if (!MW_KEEP.has(k) && typeof r[k] === "number") r[k] *= f; }
@@ -671,7 +675,24 @@ async function bydate(s) {
     return D; });
   return S.bd[s];
 }
-async function loadHelp() { if (!S.help) S.help = await fetch(`${ROOT}data/games/bydate/help.json`).then(x => x.ok ? x.json() : {}).catch(() => ({})); }
+const OP_COL = {k:"op",t:"Opponents",v:1,plain:1,path:[{ id:"ctx", label:"" }],h:"Opponents: how strong the five players across from him were, per 100 possessions (0 = the league's average opponents). Context, not a rating: high = tougher opponents."};
+async function loadHelp() {
+  const get = f => fetch(`${ROOT}data/games/bydate/${f}`).then(x => x.ok ? x.json() : null).catch(() => null);
+  if (!S.help) S.help = (await get("help.json")) || {};
+  if (!S.opp) { const [a, b] = await Promise.all([get("opp.json"), get("opp_live.json")]);   // finished seasons + the season in progress
+    S.opp = a || b ? { td15:(a || b).td15, s:Object.assign({}, a && a.s, b && b.s) } : { s:{} }; S.oppOrder = Object.keys(S.opp.s).sort(); }
+}
+// Team help + Opponents for one player-season in the selected version (opp.json rows [opp, th, Wo, Wd, se]):
+// 1-year / Par = that season; 2-year = that season and the one before, pooled by possessions; time decay = every season
+// up to it, weighted td15^back / se^2 like HAPM time decay itself.
+function ctxV(season, pid, v) {
+  const O = S.opp && S.opp.s, e = O && O[season] && O[season][pid]; if (!e) return null;
+  if (v !== "2y" && v !== "hapm") return { th:e[1], op:e[0] };
+  const ord = S.oppOrder, i = ord.indexOf(season); let sw = 0, st = 0, so = 0;
+  for (let j = v === "2y" ? Math.max(0, i - 1) : 0; j <= i; j++) { const x = O[ord[j]] && O[ord[j]][pid]; if (!x) continue;
+    const se = x[4] || 4, w = v === "2y" ? x[2] + x[3] : S.opp.td15 ** (i - j) / (se * se); sw += w; st += w * x[1]; so += w * x[0]; }
+  return sw > 0 ? { th:st / sw, op:so / sw } : { th:e[1], op:e[0] };
+}
 function dIdx(D, d) { let lo = 0, hi = D.dates.length; while (lo < hi) { const m = (lo + hi) >> 1; if (D.dates[m] <= d) lo = m + 1; else hi = m; } return lo - 1; }
 function dMinus(d, n) { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
 function asofSync() {                 // as-of date index (latest unless a date is picked) + the date box
