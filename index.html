@@ -379,7 +379,7 @@
 <script>
 const ROOT = document.body.dataset.root || "", PAGE_SEASON = document.body.dataset.season || "";
 const stampTxt = c => (c.updated ? `Updated ${new Date(c.updated).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })} \u00b7 ` : "") + `${c.season}: ${c.games} games`;
-const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true, op:true }, showF:false, filt:{},
+const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true, op:false }, showF:false, filt:{},
   bd:{}, BD:null, help:null, asof:"", I:-1, rw:7, rdir:1, bg:"n", rv:"", cv:"", prev2:{}, prev2v:{}, hzA:"", hzB:"", bdv:{}, bdq:{},
   mvOpen:Object.fromEntries([1, 2].map(k => { try { return [k, localStorage.getItem("hapm_mv" + k) === "1"]; } catch (e) { return [k, false]; } })),
   runOpen:(() => { try { return localStorage.getItem("hapm_run") !== "0"; } catch (e) { return true; } })() };   // bd: data/games/bydate/<season>.json cache; I: as-of date index
