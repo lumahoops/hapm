@@ -176,9 +176,9 @@
   },
   {
    "season": "2026-27",
-   "players": 417,
+   "players": 418,
    "qualified_poss": 400,
-   "team_poss": 2645
+   "team_poss": 2708
   }
  ],
  "variants": [
@@ -189,14 +189,14 @@
  "labels": {
   "1y": "HAPM 1-year",
   "par": "Par (raw)",
-  "phapm": "PHAPM time decay"
+  "phapm": "PHAPM time decay (new)"
  },
  "default_variant": "1y",
  "default_share": 30,
  "current": {
   "season": "2026-27",
   "through_game": 1230,
-  "games": 414,
-  "updated": "2026-12-21T06:30Z"
+  "games": 424,
+  "updated": "2026-12-21T08:14Z"
  }
 }

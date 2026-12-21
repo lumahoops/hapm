@@ -388,7 +388,7 @@ const $ = id => document.getElementById(id);
 const sg = x => x == null ? "" : (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(2);
 const GRP = { G:["PG", "SG", "G"], W:["SF", "F"], B:["PF", "C", "F"] };     // ESPN lists some rookies only as G / F / C
 const VTIP = { "hapm":"HAPM time decay uses every season of his own stints; a season's weight halves every 1.5 seasons. It is the default.",
-  "phapm":"PHAPM time decay (predictive HAPM) is built to predict his next games. HAPM's held-out values are split into ten parts (shot selection and shot making at the rim, mid-range, three and free throws, rebounding, turnovers); each part is carried from season to season with an age curve and updated with this season's stints. Finished seasons show end-of-season values.",
+  "phapm":"A predictive HAPM, built to predict his next games: it isolates and measures a player's true talent at a moment in time, from every season of his stints carried forward with age curves and pulled toward what is typical for his playing time. HAPM 1-year describes his actual performance this season.",
   "2y":"HAPM 2-year uses this season and last season, this season counting twice as much.",
   "1y":"HAPM 1-year uses this season's stints only.",
   "par":"Par is this season's actual minus expected margin per 100, with no pull toward a typical value. It reacts fastest and swings the most. The \u00b1 under it is one standard error." };
