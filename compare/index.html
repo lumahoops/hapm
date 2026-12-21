@@ -338,6 +338,7 @@ function rowEditor() {
   const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   if (H.p) S.p = H.p.split(",").map(Number).filter(p => slugs[p]).slice(0, 8);
   if (H.v && idx.variants.includes(H.v)) S.variant = H.v;
+  if (!idx.variants.includes(S.variant)) S.variant = idx.default_variant || idx.variants[0];   // HAPM time decay / 2-year left the menu 2026-12-21
   if (["career", "best", "latest", "age", "range"].includes(H.s)) S.mode = H.s;
   if (H.age) S.age = +H.age; if (H.f) S.from = H.f; if (H.t) S.to = H.t;
   if (H.col) for (const t of H.col.split(",")) { const [a, b] = t.split(":"); if (b) S.col[a] = b; }

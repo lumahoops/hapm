@@ -304,7 +304,9 @@ async function mates() {      // shared possessions over the seasons chosen; net
   window.VLAB = idx.labels || {};
   for (const v of idx.variants) $("variant").add(new Option(VL(v), v));
   const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-  if (H.v && idx.variants.includes(H.v)) S.variant = H.v; if (H.d && DET[H.d]) S.detail = H.d;
+  if (H.v && idx.variants.includes(H.v)) S.variant = H.v;
+  if (!idx.variants.includes(S.variant)) S.variant = idx.default_variant || idx.variants[0];   // HAPM time decay / 2-year left the menu 2026-12-21
+  if (H.d && DET[H.d]) S.detail = H.d;
   if (["career", "games", "stints", "mates"].includes(H.t)) S.tab = H.t; if (H.s) S.gs = H.s;
   [...$("tab").children].forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
   $("variant").value = S.variant;
