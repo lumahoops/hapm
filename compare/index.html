@@ -265,7 +265,7 @@ function runVal(D, p, i, v, prev) {   // his value after date i: time decay, 1-y
   const x = num / den, se2 = s2 / (den * den); return mu + hapmB(x - mu, se2, k.tau2, g[10], k.tails) * (x - mu);
 }
 async function running(Ps) {
-  if (S.variant === "phapm") { $("chart").innerHTML = '<p class="note">The running chart has HAPM time decay, 2-year, 1-year and Par. Predictive time decay has one value per season.</p>'; $("legend").innerHTML = ""; return; }
+  if (S.variant === "phapm" || S.variant === "p1y") { $("chart").innerHTML = `<p class="note">The running chart has HAPM time decay, 2-year, 1-year and Par. ${VL(S.variant)} has one value per season.</p>`; $("legend").innerHTML = ""; return; }
   const box = $("chart"), tok = ++S.runTok, cur = S.SS[S.SS.length - 1], today = new Date().toISOString().slice(0, 10);
   const a = S.hzA || "", b = S.hzB || "", sa = a ? seasonOf(a) : cur, sb = b ? seasonOf(b) : cur;
   let ia = S.SS.indexOf(sa), ib = S.SS.indexOf(sb); if (ia < 0) ia = 0; if (ib < 0) ib = S.SS.length - 1; if (ia > ib) [ia, ib] = [ib, ia];

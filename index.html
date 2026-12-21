@@ -280,8 +280,9 @@
   </div>
   </div>
   <h3>Versions</h3>
-  <p class="lead">The Version menu has three versions: <span class="hp">HAPM</span> 1-year, Par and <span class="hp">PHAPM</span> time decay. <span class="hp">HAPM</span> 1-year uses this season only. It is pulled toward a typical value for the player's playing time; during the season in progress, playing time is read at his full-season pace. Since <a href="https://lumahoops.org/changelog">HAPM 1.2</a> (December 2026), a player with about a full season of possessions keeps more of a value far from typical (a heavy-tailed, Student t shrink), and each season's typical values come from earlier seasons only. Par is this season's actual minus expected margin with no pull, so it swings the most; the ± under each Par value is one standard error (about two-thirds of the time the true value is within it). Every version rates the other nine with their three previous seasons.</p>
+  <p class="lead">The Version menu has four versions: <span class="hp">HAPM</span> 1-year, <span class="hp">PHAPM</span> 1-year, Par and <span class="hp">PHAPM</span> time decay. <span class="hp">HAPM</span> 1-year uses this season only. It is pulled toward a typical value for the player's playing time; during the season in progress, playing time is read at his full-season pace. Since <a href="https://lumahoops.org/changelog">HAPM 1.2</a> (December 2026), a player with about a full season of possessions keeps more of a value far from typical (a heavy-tailed, Student t shrink), and each season's typical values come from earlier seasons only. Par is this season's actual minus expected margin with no pull, so it swings the most; the ± under each Par value is one standard error (about two-thirds of the time the true value is within it). Every version rates the other nine with their three previous seasons.</p>
   <p class="lead"><span class="hp">PHAPM</span> time decay (predictive <span class="hp">HAPM</span>) is built to predict future games. It splits <span class="hp">HAPM</span>'s held-out values into ten parts: shot selection and shot making at the rim, from mid-range, from three and from free throws, rebounding and turnovers. Each part is carried from season to season with an age curve and updated with each new season's stints, and the ten parts add up to the player's value. In a backtest of the 2014-15 to 2025-26 seasons, every game rated with values from games before it, its mean game R&sup2; (the share of the variation in game margins that the ratings predict) was .209 within the season (<span class="hp">HAPM</span> time decay .183, 4-year RAPM .189) and .178 for the next season (<span class="hp">HAPM</span> time decay .172, 4-year RAPM .158). The 2026-27 values are recomputed every night; finished seasons show end-of-season values.</p>
+  <p class="lead"><span class="hp">PHAPM</span> 1-year describes the season in progress. It uses the same held-out values as <span class="hp">HAPM</span>, but solves every player together, so a team's results are split among the players on the floor instead of credited to each one separately, and a roster's values add up to its margin. Last season counts lightly: each player starts the season at 30% of last season's offense and 60% of last season's defense (the rest is the typical value for his playing time), and this season's stints update it. In the same 2014-15 to 2025-26 backtest, its mean game R&sup2; for the season it describes was .301 (<span class="hp">HAPM</span> 1-year .235) and .159 for the next season (<span class="hp">HAPM</span> 1-year .141).</p>
   <div id="vgrid"></div>
 </details>
 <details class="how why"><summary><span class="ar">&#9656;</span> Why HAPM</summary>
@@ -390,6 +391,7 @@ const sg = x => x == null ? "" : (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.ab
 const GRP = { G:["PG", "SG", "G"], W:["SF", "F"], B:["PF", "C", "F"] };     // ESPN lists some rookies only as G / F / C
 const VTIP = { "hapm":"HAPM time decay uses every season of his own stints; a season's weight halves every 1.5 seasons. It is the default.",
   "phapm":"A predictive HAPM, built to predict his next games: it isolates and measures a player's true talent at a moment in time, from every season of his stints carried forward with age curves and pulled toward what is typical for his playing time. HAPM 1-year describes his actual performance this season.",
+  "p1y":"PHAPM 1-year: this season's stints with every player solved together, so a team's results are split among its players. Last season counts lightly (30% of his offense, 60% of his defense).",
   "2y":"HAPM 2-year uses this season and last season, this season counting twice as much.",
   "1y":"HAPM 1-year uses this season's stints only.",
   "par":"Par is this season's actual minus expected margin per 100, with no pull toward a typical value. It reacts fastest and swings the most. The \u00b1 under it is one standard error." };
@@ -442,7 +444,7 @@ async function init() {
   if ([14, 30].includes(+H.rc)) S.rcw = +H.rc;
   if ([7, 14, 30, 90].includes(+H.rw)) S.rw = +H.rw; else if (H.rw === "span") S.rw = "span";
   if (/^\d{4}-\d\d-\d\d$/.test(H.hza || "")) S.hzA = H.hza; if (/^\d{4}-\d\d-\d\d$/.test(H.hzb || "")) S.hzB = H.hzb; if (H.fall) S.rdir = -1; if (["n", "w", "s"].includes(H.bg)) S.bg = H.bg;
-  if (["1y", "phapm"].includes(H.rv)) S.rv = H.rv; if (["1y", "phapm"].includes(H.cv)) S.cv = H.cv;
+  if (["1y", "p1y", "phapm"].includes(H.rv)) S.rv = H.rv; if (["1y", "p1y", "phapm"].includes(H.cv)) S.cv = H.cv;
   if (H.pos) $("pos").value = H.pos; S.hashTeam = H.team || ""; S.hashMp = H.mp != null && +H.mp <= 100 ? H.mp : null;   // old links carried a possession count
   for (const v of S.meta.variants) $("variant").add(new Option(VL(v), v)); $("variant").value = S.variant;
   const c = S.meta.current; $("stamp").textContent = stampTxt(c); $("stamp").title = `Through game #${c.through_game}. Updated daily.`;
@@ -528,7 +530,7 @@ function valueCols(ox) {
   const SEL = [H, SVg, { id:"sel", label:"Selection" }], CONV = [H, SVg, { id:"conv", label:"Conversion" }];
   const GEN = [H, PVg, { id:"gen", label:"Generation" }], RET = [H, PVg, { id:"ret", label:"Retention" }];
   const cols = [
-    {k:"net",t:S.variant === "par" ? "Par" : "HAPM",v:1,main:1,path:[H],h:"Points per 100 possessions above or below what the other nine were expected to produce with an average player in his place"},
+    {k:"net",t:S.variant === "par" ? "Par" : S.variant === "p1y" || S.variant === "phapm" ? "PHAPM" : "HAPM",v:1,main:1,path:[H],h:"Points per 100 possessions above or below what the other nine were expected to produce with an average player in his place"},
   ];
   if (asofMode()) { if (S.open.th) cols.push(TH_COL); return cols; }
   if (S.open.od) cols.push({k:"o",t:"Off",v:1,lv:1,nb:1,path:[H],h:"HAPM on offense"}, {k:"d",t:"Def",v:1,lv:1,nb:1,path:[H],h:"HAPM on defense"});
@@ -676,15 +678,18 @@ const pzEsc = x => String(x ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"
 const TH_COL = {k:"th",t:"Team help",v:1,plain:1,path:[{ id:"ctx", label:"" }],h:"Team help: the margin per 100 his stints were expected to produce with an average player in his place (teammates minus opponents). Context, not a rating: high = strong help."};
 // PHAPM time decay by date (data/phapm/<season>.json, values on the morning of each date): the value after date i's games is
 // the latest morning after date i and no later than the next game date. Season in progress only (2026-27 on).
-async function phDaily(s, D) {
-  const F = await fetch(`${ROOT}data/phapm/${s}.json`).then(x => x.ok ? x.json() : null).catch(() => null);
-  if (!F || !F.mornings || !F.mornings.length) return D;
-  const ms = F.mornings, n = D.dates.length, at = new Int16Array(n).fill(-1);
-  for (let i = 0, k = -1; i < n; i++) { const hi = i + 1 < n ? D.dates[i + 1] : "9999";
-    while (k + 1 < ms.length && ms[k + 1] <= hi) k++; at[i] = k >= 0 && ms[k] > D.dates[i] ? k : -1; }
-  for (const [pid, arr] of Object.entries(F.p)) { const p = D.p[pid]; if (!p) continue;
-    p.ph = Array.from(at, k => k >= 0 ? arr[k] : null); }
-  D.ph = true; return D;
+async function phDaily(s, D) {           // PHAPM time decay -> p.ph / D.ph; PHAPM 1-year (<season>-p1y.json) -> p.p1 / D.p1
+  for (const [file, key] of [[`${s}.json`, "ph"], [`${s}-p1y.json`, "p1"]]) {
+    const F = await fetch(`${ROOT}data/phapm/${file}`).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (!F || !F.mornings || !F.mornings.length) continue;
+    const ms = F.mornings, n = D.dates.length, at = new Int16Array(n).fill(-1);
+    for (let i = 0, k = -1; i < n; i++) { const hi = i + 1 < n ? D.dates[i + 1] : "9999";
+      while (k + 1 < ms.length && ms[k + 1] <= hi) k++; at[i] = k >= 0 && ms[k] > D.dates[i] ? k : -1; }
+    for (const [pid, arr] of Object.entries(F.p)) { const p = D.p[pid]; if (!p) continue;
+      p[key] = Array.from(at, k => k >= 0 ? arr[k] : null); }
+    D[key] = true;
+  }
+  return D;
 }
 async function bydate(s) {
   if (!(s in S.bd)) S.bd[s] = fetch(`${ROOT}data/games/bydate/${s}.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(D => {
@@ -721,9 +726,11 @@ function asofSync() {                 // as-of date index (latest unless a date 
   if (S.asof && S.asof < D.dates[0]) S.I = 0;
   $("asof").min = D.dates[0]; $("asof").max = D.dates[last]; $("asof").value = D.dates[S.I];
   $("asofx").style.display = S.I < last ? "" : "none";
-  const noPh = S.I < last && !D.ph;   // PHAPM time decay has daily values for the season in progress only
-  const o2 = $("variant").querySelector('option[value="phapm"]'); if (o2) o2.disabled = noPh;
-  if (noPh && S.variant === "phapm") { S.variant = "1y"; $("variant").value = "1y"; }
+  for (const [v, key] of [["phapm", "ph"], ["p1y", "p1"]]) {   // PHAPM versions have daily values for the season in progress only
+    const no = S.I < last && !D[key];
+    const o2 = $("variant").querySelector(`option[value="${v}"]`); if (o2) o2.disabled = no;
+    if (no && S.variant === v) { S.variant = "1y"; $("variant").value = "1y"; }
+  }
 }
 const asofMode = () => !!(S.BD && S.I >= 0 && S.I < S.BD.dates.length - 1);
 function interp1(x, xs, ys) { if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
@@ -742,6 +749,7 @@ function hapmB(x, v, tau2, seCur, P) {   // HAPM shrink factor. No "tails" in th
 function bdRow(p, i) { const j = i >= 0 && p.ci ? p.ci[i] : -1; return j >= 0 ? p.g[j] : null; }
 function bdVal(p, i, v, D) {             // his value after date i: HAPM time decay (td), HAPM 1-year (shrink of Par to date, as games.js) or Par
   if (v === "phapm") return p && p.ph && i >= 0 ? p.ph[i] : null;
+  if (v === "p1y") return p && p.p1 && i >= 0 ? p.p1[i] : null;
   if (!p || i < p.t0) return null;
   if (v === "hapm" || v === "2y") return p.td[i - p.t0];
   const g = bdRow(p, i); if (!g || g[9] == null) return null;
@@ -758,7 +766,7 @@ function asofRow(o) {                 // board row on a past date: main value, P
   return r.net == null ? null : r;
 }
 function rankChange(pool, rk) {       // rank-change column: rank S.rcw (7 / 14 / 30) days before the as-of date, same players, same version
-  const D = S.BD; if (!D || S.variant === "2y" || (S.variant === "phapm" && !D.ph) || S.range.length !== 1) return false;
+  const D = S.BD; if (!D || S.variant === "2y" || (S.variant === "phapm" && !D.ph) || (S.variant === "p1y" && !D.p1) || S.range.length !== 1) return false;
   if (!asofMode() && !(S.meta.current && S.range[0] === S.meta.current.season)) return false;   // finished season: only on a picked date
   const J = dIdx(D, dMinus(D.dates[S.I], S.rcw)); if (J < 0) return false;
   const mwf = r => S.unit === "mw" ? Math.min(1, Math.max(0, (r.sh || 0) / 100)) : 1;   // minutes-weighted: today's share on both dates
@@ -768,7 +776,7 @@ function rankChange(pool, rk) {       // rank-change column: rank S.rcw (7 / 14 
   return true;
 }
 const pzLink = (pid, n) => { const sl = S.slugs && S.slugs[pid]; return sl ? `<a class="pl" href="${ROOT}player/${sl[1]}/">${pzEsc(n)}</a>` : pzEsc(n); };
-const PZV = [["1y", "1-year"], ["phapm", "PHAPM time decay"]];   // 2026-12-21: PHAPM replaced 2-year and HAPM time decay   // versions offered by risers / fallers and the running chart
+const PZV = [["1y", "1-year"], ["p1y", "PHAPM 1-year"], ["phapm", "PHAPM time decay"]];   // 2026-12-21: PHAPM replaced 2-year and HAPM time decay   // versions offered by risers / fallers and the running chart
 const pzVL = v => v === "par" ? "Par \u00b1" : VL(v);
 const seg2 = (id, opts, cur) => `<span class="seg" id="${id}">` + opts.map(([v, t, dis, tip]) => `<button data-v="${v}"${String(v) === String(cur) ? ' class="on"' : ""}${dis ? " disabled" : ""}${tip ? ` title="${tip}"` : ""}>${t}</button>`).join("") + "</span>";
 function prev2Map(s) {                // last season's Par +- and its SE by player (HAPM 2-year pools them with this season's Par to date); null while loading
@@ -826,7 +834,8 @@ function pulse(pool, every) {         // running chart (collapsible strip above 
   if (T.length < 2) { if (S.hzA || S.hzB) { S.hzA = S.hzB = ""; return render(); } return off(); }
   lay.classList.remove("noside");
   const E = T.length - 1, end = T[E], fd = Ds.length > 1 ? ldate : sdate, cur = S.meta.current && end.s === S.meta.current.season && end.i === end.D.dates.length - 1;
-  const hasPh = Ds.some(o => o.D.ph), PZO = PZV.map(o => o[0] === "phapm" && !hasPh ? [o[0], o[1], true, "PHAPM time decay has daily values from 2026-27 on"] : o);
+  const hasPh = Ds.some(o => o.D.ph), hasP1 = Ds.some(o => o.D.p1);
+  const PZO = PZV.map(o => (o[0] === "phapm" && !hasPh) || (o[0] === "p1y" && !hasP1) ? [o[0], o[1], true, `${o[1]} has daily values from 2026-27 on`] : o);
   const on = v => PZO.some(o => o[0] === v && !o[2]);
   const bv = on(S.variant) ? S.variant : "1y", vr = on(S.rv) ? S.rv : bv, vc = on(S.cv) ? S.cv : bv;
   const pv = {}; let wait = false;
