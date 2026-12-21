@@ -12,13 +12,13 @@
 <meta property="og:title" content="NBA Plus-Minus Leaders, 2015-16 Season | HAPM">
 <meta property="og:description" content="2015-16 NBA HAPM (held-out adjusted plus-minus) leaders: Stephen Curry +16.06, Draymond Green +14.27, Chris Paul +12.68. Offense, defense, shot value and possession value for 241 players with 30%+ of their team&#x27;s possessions.">
 <meta property="og:url" content="https://hapm.github.lumahoops.org/2015-16/">
-<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261220">
+<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NBA Plus-Minus Leaders, 2015-16 Season | HAPM">
 <meta name="twitter:description" content="2015-16 NBA HAPM (held-out adjusted plus-minus) leaders: Stephen Curry +16.06, Draymond Green +14.27, Chris Paul +12.68. Offense, defense, shot value and possession value for 241 players with 30%+ of their team&#x27;s possessions.">
-<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261220">
+<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
 <script>try{var m=localStorage.getItem('hapm_mode');if(m==='graphite'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='graphite'}catch(e){}</script>
 <style>
   :root { --rose:#B5577A; --rose-tint:#F7E4EA; --rose-line:#E8C3CF; --ink:#16181d; --mute:#5f636b; --line:#d9dbe0; --head:#E9EAEC; --zebra:#EDEDEF; --bg:#F1F1F1; --card:#F9F9F9; }
@@ -280,6 +280,7 @@
   </div>
   <h3>Versions</h3>
   <p class="lead"><span class="hp">HAPM</span> time decay uses every season of the player's own stints, newer seasons counting more: a season's weight halves every 1.5 seasons. <span class="hp">HAPM</span> 2-year uses this season and last season, this season counting twice as much. <span class="hp">HAPM</span> 1-year uses this season only. All three are pulled toward a typical value for the player's playing time; during the season in progress, playing time is read at his full-season pace. Since <a href="https://lumahoops.org/changelog">HAPM 1.2</a> (December 2026), a player with about a full season of possessions keeps more of a value far from typical (a heavy-tailed, Student t shrink), and each season's typical values come from earlier seasons only. Par is this season's actual minus expected margin with no pull, so it swings the most; the ± under each Par value is one standard error (about two-thirds of the time the true value is within it). Every version rates the other nine with their three previous seasons.</p>
+  <p class="lead">Predictive time decay (PHAPM) is built to predict future games. It splits <span class="hp">HAPM</span>'s held-out values into ten parts: shot selection and shot making at the rim, from mid-range, from three and from free throws, rebounding and turnovers. Each part is carried from season to season with an age curve and updated with each new season's stints, and the ten parts add up to the player's value. In a backtest of the 2014-15 to 2025-26 seasons, every game rated with values from games before it, its mean game R&sup2; (the share of the variation in game margins that the ratings predict) was .209 within the season (<span class="hp">HAPM</span> time decay .183, 4-year RAPM .189) and .178 for the next season (<span class="hp">HAPM</span> time decay .172, 4-year RAPM .158). The 2026-27 values are recomputed every night; finished seasons show end-of-season values.</p>
   <div id="vgrid"></div>
 </details>
 <details class="how why"><summary><span class="ar">&#9656;</span> Why HAPM</summary>
@@ -349,7 +350,7 @@
     <td class="t">Possession value</td><td>Generation (offensive rebounding, forced turnovers) and retention (turnovers avoided, defensive rebounding). Hover the ? next to its title for its tree.</td></tr>
 <tr><td class="t">Zones</td><td>Shot value by zone: rim, mid-range, three and free throws. Defensive conversion has two zones, rim and other, because the rest changes too much from year to year. Turn them on with the Zones button.</td>
     <td class="t">D Conv</td><td>Changes the most from year to year, because opponents' shooting luck is a large part of it.</td></tr>
-<tr><td class="t">Versions</td><td><span class="hp">HAPM</span> time decay (every season, newer ones counting more), 2-year, 1-year and Par (this season, no pull toward typical), chosen in the Version menu and explained under "How <span class="hp">HAPM</span> works".</td>
+<tr><td class="t">Versions</td><td><span class="hp">HAPM</span> time decay (every season, newer ones counting more), predictive time decay (ten parts carried from season to season with an age curve, built to predict future games), 2-year, 1-year and Par (this season, no pull toward typical), chosen in the Version menu and explained under "How <span class="hp">HAPM</span> works".</td>
     <td class="t">Season ranges</td><td>Each player's values are averaged over the seasons selected, weighted by possessions.</td></tr>
 <tr><td class="t">1T</td><td>One teammate. His value that season came mostly in minutes with one teammate. With that teammate, his Par &plusmn; is at least 8 points per 100 higher than without him, and at least 2.5 standard errors higher; without him it is +1 or lower. The tag describes that season, not how he will play without that teammate later. Hover the tag for the numbers. Finished seasons need 750 possessions without that teammate, the current season 250.</td>
     <td class="t"></td><td></td></tr>
@@ -386,6 +387,7 @@ const $ = id => document.getElementById(id);
 const sg = x => x == null ? "" : (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(2);
 const GRP = { G:["PG", "SG", "G"], W:["SF", "F"], B:["PF", "C", "F"] };     // ESPN lists some rookies only as G / F / C
 const VTIP = { "hapm":"HAPM time decay uses every season of his own stints; a season's weight halves every 1.5 seasons. It is the default.",
+  "phapm":"Predictive time decay (PHAPM) is built to predict his next games. HAPM's held-out values are split into ten parts (shot selection and shot making at the rim, mid-range, three and free throws, rebounding, turnovers); each part is carried from season to season with an age curve and updated with this season's stints. Finished seasons show end-of-season values.",
   "2y":"HAPM 2-year uses this season and last season, this season counting twice as much.",
   "1y":"HAPM 1-year uses this season's stints only.",
   "par":"Par is this season's actual minus expected margin per 100, with no pull toward a typical value. It reacts fastest and swings the most. The \u00b1 under it is one standard error." };
@@ -687,7 +689,7 @@ async function loadHelp() {
 // up to it, weighted td15^back / se^2 like HAPM time decay itself.
 function ctxV(season, pid, v) {
   const O = S.opp && S.opp.s, e = O && O[season] && O[season][pid]; if (!e) return null;
-  if (v !== "2y" && v !== "hapm") return { th:e[1], op:e[0] };
+  if (v !== "2y" && v !== "hapm" && v !== "phapm") return { th:e[1], op:e[0] };
   const ord = S.oppOrder, i = ord.indexOf(season); let sw = 0, st = 0, so = 0;
   for (let j = v === "2y" ? Math.max(0, i - 1) : 0; j <= i; j++) { const x = O[ord[j]] && O[ord[j]][pid]; if (!x) continue;
     const se = x[4] || 4, w = v === "2y" ? x[2] + x[3] : S.opp.td15 ** (i - j) / (se * se); sw += w; st += w * x[1]; so += w * x[0]; }
@@ -702,8 +704,8 @@ function asofSync() {                 // as-of date index (latest unless a date 
   if (S.asof && S.asof < D.dates[0]) S.I = 0;
   $("asof").min = D.dates[0]; $("asof").max = D.dates[last]; $("asof").value = D.dates[S.I];
   $("asofx").style.display = S.I < last ? "" : "none";
-  const o2 = $("variant").querySelector('option[value="2y"]'); if (o2) o2.disabled = S.I < last;
-  if (S.I < last && S.variant === "2y") { S.variant = "hapm"; $("variant").value = "hapm"; }
+  for (const nd of ["2y", "phapm"]) { const o2 = $("variant").querySelector(`option[value="${nd}"]`); if (o2) o2.disabled = S.I < last; }   // no daily values on past dates
+  if (S.I < last && (S.variant === "2y" || S.variant === "phapm")) { S.variant = "hapm"; $("variant").value = "hapm"; }
 }
 const asofMode = () => !!(S.BD && S.I >= 0 && S.I < S.BD.dates.length - 1);
 function interp1(x, xs, ys) { if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
@@ -721,7 +723,7 @@ function hapmB(x, v, tau2, seCur, P) {   // HAPM shrink factor. No "tails" in th
 }
 function bdRow(p, i) { const j = i >= 0 && p.ci ? p.ci[i] : -1; return j >= 0 ? p.g[j] : null; }
 function bdVal(p, i, v, D) {             // his value after date i: HAPM time decay (td), HAPM 1-year (shrink of Par to date, as games.js) or Par
-  if (!p || i < p.t0) return null;
+  if (!p || i < p.t0 || v === "phapm") return null;
   if (v === "hapm" || v === "2y") return p.td[i - p.t0];
   const g = bdRow(p, i); if (!g || g[9] == null) return null;
   if (v === "par") return g[9];
@@ -737,7 +739,7 @@ function asofRow(o) {                 // board row on a past date: main value, P
   return r.net == null ? null : r;
 }
 function rankChange(pool, rk) {       // 7d column: rank 7 days before the as-of date among the same players, by the same version
-  const D = S.BD; if (!D || S.variant === "2y" || S.range.length !== 1) return false;
+  const D = S.BD; if (!D || S.variant === "2y" || S.variant === "phapm" || S.range.length !== 1) return false;
   if (!asofMode() && !(S.meta.current && S.range[0] === S.meta.current.season)) return false;   // finished season: only on a picked date
   const J = dIdx(D, dMinus(D.dates[S.I], 7)); if (J < 0) return false;
   const mwf = r => S.unit === "mw" ? Math.min(1, Math.max(0, (r.sh || 0) / 100)) : 1;   // minutes-weighted: today's share on both dates

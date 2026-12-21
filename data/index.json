@@ -183,12 +183,14 @@
  ],
  "variants": [
   "hapm",
+  "phapm",
   "2y",
   "1y",
   "par"
  ],
  "labels": {
   "hapm": "HAPM time decay",
+  "phapm": "Predictive time decay",
   "2y": "HAPM 2-year",
   "1y": "HAPM 1-year",
   "par": "Par (raw)"
@@ -199,6 +201,6 @@
   "season": "2026-27",
   "through_game": 1230,
   "games": 414,
-  "updated": "2026-12-20T08:27Z"
+  "updated": "2026-12-21T04:54Z"
  }
 }
