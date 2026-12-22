@@ -12,13 +12,13 @@
 <meta property="og:title" content="Compare NBA Players by HAPM | Held-Out Adjusted Plus-Minus">
 <meta property="og:description" content="Compare up to four NBA players by HAPM (held-out adjusted plus-minus): offense, defense, shot value, possession value and zones, by career, best season or latest season, with HAPM by season.">
 <meta property="og:url" content="https://hapm.github.lumahoops.org/compare/">
-<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
+<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261222">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Compare NBA Players by HAPM | Held-Out Adjusted Plus-Minus">
 <meta name="twitter:description" content="Compare up to four NBA players by HAPM (held-out adjusted plus-minus): offense, defense, shot value, possession value and zones, by career, best season or latest season, with HAPM by season.">
-<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
+<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261222">
 <script>try{var m=localStorage.getItem('hapm_mode');if(m==='graphite'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='graphite'}catch(e){}</script>
 <style>
   :root { --rose:#B5577A; --rose-tint:#F7E4EA; --rose-line:#E8C3CF; --ink:#16181d; --mute:#5f636b; --line:#d9dbe0; --head:#E9EAEC; --bg:#F1F1F1; --card:#F9F9F9; }
@@ -127,6 +127,7 @@
 <script>
 const ROOT = document.body.dataset.root || "";
 const VL = v => (window.VLAB && window.VLAB[v]) || "HAPM " + v;   // version labels from data/index.json
+const VN = (v = S.variant) => v === "par" ? "Par" : v === "p1y" || v === "phapm" ? "PHAPM" : "HAPM";   // metric name for row labels (2026-12-21)
 const S = { p:[], variant:"hapm", mode:"career", age:27, from:"", to:"", col:{}, rows:"sum", custom:null, color:"pct", cm:"net", x:"season", cache:{}, hzA:"", hzB:"", bd:{}, runTok:0, SS:[] };
 const $ = id => document.getElementById(id);
 const sg = x => x == null || isNaN(x) ? "" : (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(2);
@@ -182,6 +183,7 @@ async function render() {
   $("cm").parentElement.style.display = S.x === "date" ? "none" : ""; $("hzBox").style.display = S.x === "date" ? "" : "none";
   document.querySelector(".two").classList.toggle("run", S.x === "date");
   $("ageBox").style.display = S.mode === "age" ? "" : "none"; $("rangeBox").style.display = S.mode === "range" ? "" : "none";
+  { const o = $("cm").querySelector('option[value="net"]'); if (o) o.text = VN(); }
   const Ps = await Promise.all(S.p.map(player)), C = Ps.map(column), on = shown();
   $("chips").innerHTML = Ps.map((P, i) => `<span class="chip" style="color:${COL[i]}" data-rm="${P.i}" title="Remove">${P.n} \u00d7</span>`).join(" ");
   document.querySelectorAll("[data-rm]").forEach(el => el.onclick = () => { S.p = S.p.filter(p => p !== +el.dataset.rm); delete S.col[el.dataset.rm]; render(); });
@@ -196,11 +198,11 @@ async function render() {
     `<tr><th></th>${C.map(c => `<th style="font-weight:400;color:#5f636b">${c.lab}<br>${c.poss.toLocaleString()} poss</th>`).join("")}</tr></thead><tbody>`;
   let g = null;
   for (const [k, lab, lv] of ROWS) {
-    if (!k) { g = lab; continue; }
+    if (!k) { g = lab === "HAPM" ? VN() : lab; continue; }
     if (!on.has(k)) continue;
     if (g) { h += `<tr class="g"><td colspan="${Ps.length + 1}">${g}</td></tr>`; g = null; }
     const xs = C.map(c => c.v[k]);
-    h += `<tr><td class="k l${lv}">${lab}</td>` + C.map(c => { const x = c.v[k], p = c.q[k];
+    h += `<tr><td class="k l${lv}">${lab === "HAPM" ? VN() : lab}</td>` + C.map(c => { const x = c.v[k], p = c.q[k];
       return `<td class="v" style="background:${cellColor(k, x, p, xs)}"><span class="x">${sg(x)}</span><span class="p">${S.color === "pct" && p != null ? p + "%" : ""}</span></td>`; }).join("") + "</tr>";
   }
   $("table").innerHTML = h + "</tbody></table>";
@@ -237,8 +239,23 @@ function bdFile(s) {
     if (!D) return null;
     for (const p of Object.values(D.p)) { const ci = new Int16Array(D.dates.length).fill(-1); let j = -1;     // ci[i] = his last game row on or before date i
       for (let i = 0; i < D.dates.length; i++) { while (j + 1 < p.g.length && p.g[j + 1][0] <= i) j++; ci[i] = j; } p.ci = ci; }
-    return D; });
+    return phDaily(s, D); });
   return S.bd[s];
+}
+// PHAPM daily values (data/phapm/<season>.json = time decay -> p.ph, <season>-p1y.json = 1-year -> p.p1; 2026-27 on), as on
+// the board: the value after date i's games = the latest morning after date i and no later than the next game date.
+async function phDaily(s, D) {
+  if (s < "2026-27") return D;
+  for (const [file, key] of [[`${s}.json`, "ph"], [`${s}-p1y.json`, "p1"]]) {
+    const F = await fetch(`${ROOT}data/phapm/${file}`).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (!F || !F.mornings || !F.mornings.length) continue;
+    const ms = F.mornings, n = D.dates.length, at = new Int16Array(n).fill(-1);
+    for (let i = 0, k = -1; i < n; i++) { const hi = i + 1 < n ? D.dates[i + 1] : "9999";
+      while (k + 1 < ms.length && ms[k + 1] <= hi) k++; at[i] = k >= 0 && ms[k] > D.dates[i] ? k : -1; }
+    for (const [pid, arr] of Object.entries(F.p)) { const p = D.p[pid]; if (!p) continue; p[key] = Array.from(at, k => k >= 0 ? arr[k] : null); }
+    D[key] = true;
+  }
+  return D;
 }
 function interp1(x, xs, ys) { if (x <= xs[0]) return ys[0]; const n = xs.length; if (x >= xs[n - 1]) return ys[n - 1];
   let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (xs[m] <= x) lo = m; else hi = m; } return ys[lo] + (ys[hi] - ys[lo]) * (x - xs[lo]) / (xs[hi] - xs[lo]); }
@@ -255,6 +272,8 @@ function hapmB(x, v, tau2, seCur, P) {   // HAPM shrink factor. No "tails" in th
 }
 function bdRow(p, i) { const j = i >= 0 && p.ci ? p.ci[i] : -1; return j >= 0 ? p.g[j] : null; }
 function runVal(D, p, i, v, prev) {   // his value after date i: time decay, 1-year (Par to date shrunk), 2-year (pooled with last season), or Par to date
+  if (v === "phapm") return p && p.ph ? p.ph[i] : null;
+  if (v === "p1y") return p && p.p1 ? p.p1[i] : null;
   if (!p || i < p.t0) return null;
   if (v === "hapm") return p.td[i - p.t0];
   const g = bdRow(p, i); if (!g || g[9] == null || !g[10]) return null;
@@ -265,19 +284,20 @@ function runVal(D, p, i, v, prev) {   // his value after date i: time decay, 1-y
   const x = num / den, se2 = s2 / (den * den); return mu + hapmB(x - mu, se2, k.tau2, g[10], k.tails) * (x - mu);
 }
 async function running(Ps) {
-  if (S.variant === "phapm" || S.variant === "p1y") { $("chart").innerHTML = `<p class="note">The running chart has HAPM time decay, 2-year, 1-year and Par. ${VL(S.variant)} has one value per season.</p>`; $("legend").innerHTML = ""; return; }
   const box = $("chart"), tok = ++S.runTok, cur = S.SS[S.SS.length - 1], today = new Date().toISOString().slice(0, 10);
   const a = S.hzA || "", b = S.hzB || "", sa = a ? seasonOf(a) : cur, sb = b ? seasonOf(b) : cur;
   let ia = S.SS.indexOf(sa), ib = S.SS.indexOf(sb); if (ia < 0) ia = 0; if (ib < 0) ib = S.SS.length - 1; if (ia > ib) [ia, ib] = [ib, ia];
   $("hzA").min = S.SS[0].slice(0, 4) + "-10-01"; $("hzA").max = b || today; $("hzB").min = a || $("hzA").min; $("hzB").max = today;
   if (ib - ia + 1 > RUN_MAX) { box.innerHTML = `<p class="note">The running chart covers up to ${RUN_MAX} seasons at a time.</p>`; $("legend").innerHTML = ""; return; }
   box.innerHTML = '<p class="note">Loading\u2026</p>';
-  const Ds = (await Promise.all(S.SS.slice(ia, ib + 1).map(async s => ({ s, D:await bdFile(s) })))).filter(o => o.D);
+  const phk = { phapm:"ph", p1y:"p1" }[S.variant];   // PHAPM versions: daily values from 2026-27 on; earlier seasons are skipped
+  const Ds = (await Promise.all(S.SS.slice(ia, ib + 1).map(async s => ({ s, D:await bdFile(s) })))).filter(o => o.D && (!phk || o.D[phk]));
   if (tok !== S.runTok) return;
+  if (phk && !Ds.length) { box.innerHTML = `<p class="note">${esc(VL(S.variant))} has daily values from 2026-27 on. Pick a span in 2026-27 or later.</p>`; $("legend").innerHTML = ""; return; }
   const T = []; for (const { s, D } of Ds) for (let i = 0; i < D.dates.length; i++) { const d = D.dates[i]; if ((!a || d >= a) && (!b || d <= b)) T.push({ s, D, i, d, k:T.length }); }
   if (T.length < 2) { box.innerHTML = '<p class="note">No games in this span.</p>'; $("legend").innerHTML = ""; return; }
   $("hzA").value = T[0].d; $("hzB").value = T[T.length - 1].d;
-  const v = S.variant, minP = v === "hapm" ? 0 : 150;
+  const v = S.variant, minP = v === "hapm" || v === "phapm" ? 0 : 150;
   const lines = Ps.map((P, j) => { const pv = {}; for (const r of P.seasons) if (r.v.par && r.v.par[2] != null && r.v.par[5]) pv[r.s] = [r.v.par[2], r.v.par[5]];
     const L = { n:P.n, c:COL[j], pts:[] };
     for (const t of T) { const p = t.D.p[P.i]; if (!p) continue; const g = bdRow(p, t.i); if (!g || g[12] < minP) continue;
@@ -317,8 +337,8 @@ function runChartC(box, lines, T) {   // months inside one season; season labels
 }
 function rowEditor() {
   const on = shown(); let h = "", g = "";
-  for (const [k, lab, x] of ROWS) { if (!k) { h += `<div class="gh">${lab}</div>`; continue; }
-    h += `<label><input type="checkbox" data-k="${k}"${on.has(k) ? " checked" : ""}> ${lab}</label>`; }
+  for (const [k, lab, x] of ROWS) { if (!k) { h += `<div class="gh">${lab === "HAPM" ? VN() : lab}</div>`; continue; }
+    h += `<label><input type="checkbox" data-k="${k}"${on.has(k) ? " checked" : ""}> ${lab === "HAPM" ? VN() : lab}</label>`; }
   $("rowedit").innerHTML = h;
   $("rowedit").querySelectorAll("input").forEach(el => el.onchange = () => { const s = shown(); el.checked ? s.add(el.dataset.k) : s.delete(el.dataset.k); S.custom = KEYS.filter(k => s.has(k)); render(); });
 }

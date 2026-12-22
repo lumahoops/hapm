@@ -12,13 +12,13 @@
 <meta property="og:title" content="NBA Plus-Minus Leaders, 2025-26 Season | HAPM">
 <meta property="og:description" content="2025-26 NBA HAPM (held-out adjusted plus-minus) leaders: Victor Wembanyama +18.17, Nikola Jokić +11.30, Shai Gilgeous-Alexander +11.27. Offense, defense, shot value and possession value for 234 players with 30%+ of their team&#x27;s possessions.">
 <meta property="og:url" content="https://hapm.github.lumahoops.org/2025-26/">
-<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
+<meta property="og:image" content="https://hapm.github.lumahoops.org/og.png?v=20261222">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NBA Plus-Minus Leaders, 2025-26 Season | HAPM">
 <meta name="twitter:description" content="2025-26 NBA HAPM (held-out adjusted plus-minus) leaders: Victor Wembanyama +18.17, Nikola Jokić +11.30, Shai Gilgeous-Alexander +11.27. Offense, defense, shot value and possession value for 234 players with 30%+ of their team&#x27;s possessions.">
-<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261221">
+<meta name="twitter:image" content="https://hapm.github.lumahoops.org/og.png?v=20261222">
 <script>try{var m=localStorage.getItem('hapm_mode');if(m==='graphite'||(!m&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='graphite'}catch(e){}</script>
 <style>
   :root { --rose:#B5577A; --rose-tint:#F7E4EA; --rose-line:#E8C3CF; --ink:#16181d; --mute:#5f636b; --line:#d9dbe0; --head:#E9EAEC; --zebra:#EDEDEF; --bg:#F1F1F1; --card:#F9F9F9; }
@@ -395,6 +395,7 @@ const VTIP = { "hapm":"HAPM time decay uses every season of his own stints; a se
   "1y":"HAPM 1-year uses this season's stints only.",
   "par":"Par is this season's actual minus expected margin per 100, with no pull toward a typical value. It reacts fastest and swings the most. The \u00b1 under it is one standard error." };
 const VL = v => (S.meta && S.meta.labels && S.meta.labels[v]) || "HAPM " + v;
+const VN = (v = S.variant) => v === "par" ? "Par" : v === "p1y" || v === "phapm" ? "PHAPM" : "HAPM";   // metric name for titles, headers, hovers (2026-12-21)
 // data order (export): totals, then zones
 const TK = ["sv", "sel", "selo", "seld", "conv", "convo", "convd", "pv", "gen", "oreb", "dtov", "ret", "otov", "dreb",
   "so_r", "so_m", "so_t", "so_f", "sd_r", "sd_m", "sd_t", "sd_f", "co_r", "co_m", "co_t", "co_f", "cd_r", "cd_o"];
@@ -529,10 +530,10 @@ function valueCols(ox) {
   const SEL = [H, SVg, { id:"sel", label:"Selection" }], CONV = [H, SVg, { id:"conv", label:"Conversion" }];
   const GEN = [H, PVg, { id:"gen", label:"Generation" }], RET = [H, PVg, { id:"ret", label:"Retention" }];
   const cols = [
-    {k:"net",t:S.variant === "par" ? "Par" : S.variant === "p1y" || S.variant === "phapm" ? "PHAPM" : "HAPM",v:1,main:1,path:[H],h:"Points per 100 possessions above or below what the other nine were expected to produce with an average player in his place"},
+    {k:"net",t:VN(),v:1,main:1,path:[H],h:"Points per 100 possessions above or below what the other nine were expected to produce with an average player in his place"},
   ];
   if (asofMode()) { if (S.open.th) cols.push(TH_COL); return cols; }
-  if (S.open.od) cols.push({k:"o",t:"Off",v:1,lv:1,nb:1,path:[H],h:"HAPM on offense"}, {k:"d",t:"Def",v:1,lv:1,nb:1,path:[H],h:"HAPM on defense"});
+  if (S.open.od) cols.push({k:"o",t:"Off",v:1,lv:1,nb:1,path:[H],h:`${VN()} on offense`}, {k:"d",t:"Def",v:1,lv:1,nb:1,path:[H],h:`${VN()} on defense`});
   const zones = (pre, keys, side, kind, path) => Z ? [...keys].map(z => ({k:`${pre}_${z}`, t:ZN[z], v:1, lv:4, path, h:`${side} ${kind} impact ${ZL[z]}`})) : [];
   if (tree) {
     if (S.open.sv) cols.push({k:"sv",t:"SV",v:1,lv:1,path:[H, SVg],h:"Shot value: selection + conversion"},
@@ -650,7 +651,7 @@ function render() {
     html += `<tr class="agg">` + cols.map(c => cell(c, a, Q)).join("") + "</tr>";
   }
   $("rows").innerHTML = html;
-  $("ttl").textContent = `NBA HAPM leaders, ${rangeTxt}${onTxt}${S.unit === "mw" ? ", minutes-weighted" : ""}`;
+  $("ttl").textContent = `NBA ${VN()} leaders, ${rangeTxt}${onTxt}${S.unit === "mw" ? ", minutes-weighted" : ""}`;
   pulse(pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))), rows.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))));
   $("status").innerHTML = `${rangeTxt}${onTxt}${posTxt} \u00b7 ${VL(S.variant)} \u00b7 ${show.length} players ${mp ? `on the floor for ${mp}%+ of their team's possessions` : "who played"}` +
     (tm ? ` \u00b7 team line percentiles rank ${tm} among all teams` : "");
@@ -661,11 +662,11 @@ function renderTeams(pool, vc, label) {   // team strength = possession-weighted
   for (const c of vc) Q[c.k] = all.map(r => r[c.k]).filter(x => x != null).sort((a, b) => a - b);
   all.slice().sort((a, b) => b.net - a.net).forEach((r, i) => r.rank = i + 1);
   const rows = all.filter(passF); sortRows(rows);
-  const TG = [{ id:"tm", label:"Team", tip:"Values are the possession-weighted average of the team's players with the minimum possessions. Players traded during the selected seasons are left out. HAPM values do not add up to a team's margin." }];
+  const TG = [{ id:"tm", label:"Team", tip:"Values are the possession-weighted average of the team's players with the minimum possessions. Players traded during the selected seasons are left out." + (VN() === "PHAPM" ? "" : ` ${VN()} values do not add up to a team's margin.`) }];
   const cols = [ {k:"rank",t:"Rk",path:TG}, {k:"t",t:"Team",l:1,path:TG}, {k:"best",t:"Best player",l:1,path:TG}, ...vc, {k:"n",t:"Players",ps:1,path:[{ id:"smp", label:"" }]}, {k:"p",t:"Poss",ps:1,path:[{ id:"smp", label:"" }]} ];
   if (!S.keepHead) header(cols);
   $("rows").innerHTML = rows.map(r => `<tr style="cursor:pointer" onclick="openTeam('${r.t}')" title="Show ${r.t}'s players">` + cols.map(c => c.v ? cell(c, r, Q) : `<td class="o ${c.l ? "l" : ""}${c.ps ? " ps" : ""}">${c.k === "p" ? Math.round(r.p).toLocaleString() : r[c.k]}</td>`).join("") + "</tr>").join("");
-  $("ttl").textContent = `NBA HAPM by team, ${label}`;
+  $("ttl").textContent = `NBA ${VN()} by team, ${label}`;
   $("status").innerHTML = `${label} \u00b7 ${VL(S.variant)} \u00b7 ${rows.length} teams \u00b7 possession-weighted average of each team's players \u00b7 click a team to see its players`;
 }
 

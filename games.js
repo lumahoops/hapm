@@ -133,7 +133,7 @@ const KEYS = ["s0", "s1", "q", "ha", "wl", "opp", "from", "to", "mo", "sort", "d
 function readHash() {
   const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   G.st = { s0: H.s0 || H.s || "", s1: H.s1 || H.s || "", q: H.q || "", ha: H.ha || "", wl: H.wl || "", opp: H.opp || "", from: H.from || "", to: H.to || "",
-    mo: H.mo || "", sort: H.sort || "date", dir: H.dir || "d", g: H.g || "", view: ["par", "total"].includes(H.view) ? H.view : "hapm" };
+    mo: H.mo || "", sort: H.sort || "date", dir: H.dir || "d", g: H.g || "", view: ["par", "total", "phapm", "p1y"].includes(H.view) ? H.view : "hapm" };
 }
 function writeHash() {
   const H = Object.fromEntries(new URLSearchParams(location.hash.slice(1))); delete H.s;
@@ -150,6 +150,13 @@ async function load() {
     const [H, L, C] = await Promise.all([get(`${ROOT}data/games/${PID}.json`), get(`${ROOT}data/games/live/${PID}.json`), get(`${ROOT}data/games/_ctx.json`)]);
     if (!H && !L) throw 0;
     G.L = H || { pid: PID, cols: L.cols, seasons: {} }; if (L) Object.assign(G.L.seasons, L.seasons); G.C = C;
+    // PHAPM daily values (data/phapm/<season>.json = time decay, <season>-p1y.json = 1-year; season in progress, 2026-27 on)
+    G.ph = {};
+    await Promise.all(Object.keys(L ? L.seasons : {}).map(async (s) => {
+      const [A, B] = await Promise.all([get(`${ROOT}data/phapm/${s}.json`), get(`${ROOT}data/phapm/${s}-p1y.json`)]);
+      const e = { ph: A && A.p && A.p[PID] ? [A.mornings, A.p[PID]] : null, p1: B && B.p && B.p[PID] ? [B.mornings, B.p[PID]] : null };
+      if (e.ph || e.p1) G.ph[s] = e;
+    }));
   }
   if (!G.tot) { G.SEA = Object.keys(G.L.seasons); G.tot = {}; for (const s of G.SEA) { prepSeason(s); } for (const s of G.SEA) addTD(s); }
 }
@@ -168,7 +175,11 @@ function prepSeason(s) {
   G.tot[s] = rows.length ? rows[rows.length - 1].c : null;
   return (G.prep[s] = rows);
 }
-function addTD(s) { for (const r of G.prep[s]) r.td = r.c ? hapmTD(s, r.c, r.date) : null; }
+function addTD(s) { for (const r of G.prep[s]) r.td = r.c ? hapmTD(s, r.c, r.date) : null;
+  const e = G.ph && G.ph[s]; if (!e) return;
+  for (const key of ["ph", "p1"]) { const x = e[key]; if (!x) continue; const [ms, arr] = x;   // value after a game = the first morning after its date
+    for (const r of G.prep[s]) { let k = 0; while (k < ms.length && ms[k] <= r.date) k++; r[key] = k < ms.length ? arr[k] : null; } } }
+const PHV = { phapm: ["ph", "PHAPM time decay"], p1y: ["p1", "PHAPM 1-year"] };   // Games chart views drawn from the PHAPM daily values
 function spanSeasons() { const a = G.SEA.indexOf(G.st.s0), b = G.SEA.indexOf(G.st.s1); return G.SEA.slice(Math.min(a, b), Math.max(a, b) + 1); }
 function spanRows() { return spanSeasons().flatMap((s) => G.prep[s]); }
 function filtered(rows) {
@@ -186,7 +197,7 @@ function shell() {
     <label>Seasons <select id="gs0"></select> to <select id="gs1"></select></label>
     <div id="gsum" class="gsum"></div>
   </div>
-  <div class="gchartbox"><div class="gview"><span class="seg" id="gview"><button data-v="hapm" title="HAPM (time decay) after each game: how good he is">HAPM</button><button data-v="par" title="Par \u00b1 to date in each season, per 100 possessions, with one standard error: what he has done this season on its own">Par \u00b1</button><button data-v="total" title="Par added up game by game, in points: how much he has added">Par total</button></span><span class="gleg" id="gleg"></span></div>
+  <div class="gchartbox"><div class="gview"><span class="seg" id="gview"><button data-v="hapm" title="HAPM (time decay) after each game: how good he is">HAPM</button><button data-v="phapm" title="PHAPM time decay after each game (daily values from 2026-27 on)">PHAPM</button><button data-v="p1y" title="PHAPM 1-year after each game (daily values from 2026-27 on)">PHAPM 1-year</button><button data-v="par" title="Par \u00b1 to date in each season, per 100 possessions, with one standard error: what he has done this season on its own">Par \u00b1</button><button data-v="total" title="Par added up game by game, in points: how much he has added">Par total</button></span><span class="gleg" id="gleg"></span></div>
     <div id="gchart" class="gchart"></div><div id="gtip" class="gtip" hidden></div></div>
   <div class="gmonths" id="gmonths"></div>
   <div class="gtools" id="gtools">
@@ -350,7 +361,13 @@ function rolling(rows, n) {          // Par ± of the last n games, possession-p
 }
 const MINP = 250;          // Par ± view: a season's line starts at 250 possessions (as in the paper's Figure)
 function chart() {
-  const box = $("gchart"); box.innerHTML = ""; const F = filtered(ROWS), rows = F.filter((r) => r.x || r.c); if (!rows.length) { $("gleg").innerHTML = ""; return; }
+  const box = $("gchart"); box.innerHTML = ""; const hasPH = (v) => Object.values(G.ph || {}).some((e) => e[PHV[v][0]]);
+  if (PHV[G.st.view] && !hasPH(G.st.view)) G.st.view = "hapm";   // no PHAPM values for him: HAPM line
+  const PV = PHV[G.st.view];
+  for (const b of $("gview").children) if (PHV[b.dataset.v]) b.style.display = hasPH(b.dataset.v) ? "" : "none";
+  const F = filtered(ROWS), rows = F.filter((r) => (r.x || r.c) && (!PV || r[PV[0]] != null));
+  if (PV && !rows.length) { [...$("gview").children].forEach((b) => b.classList.toggle("on", b.dataset.v === G.st.view)); $("gleg").innerHTML = ""; box.innerHTML = `<p class="note">${PV[1]} has daily values from 2026-27 on. Pick a span that includes 2026-27.</p>`; return; }
+  if (!rows.length) { $("gleg").innerHTML = ""; return; }
   const st = G.st, filt = !!(st.q || st.ha || st.wl || st.opp || st.mo), games = false;
   const W = Math.max(320, box.clientWidth || 900), H = 280, m = { l: 44, r: 16, t: 26, b: 26 };
   const N = rows.length, X = (i) => m.l + (N === 1 ? 0.5 : i / (N - 1)) * (W - m.l - m.r);
@@ -363,6 +380,7 @@ function chart() {
   if (view === "par") { const ok = (p) => p && p.poss >= MINP; line = toDate.map((p) => ok(p) ? p.par : null); band = toDate.map((p) => ok(p) ? [p.par - p.se, p.par + p.se] : null); dots = rows.map(() => null);
     lineName = filt ? "Par \u00b1 so far, these games only" : "Par \u00b1 so far, each season"; dotName = ""; }
   else if (view === "total") { line = total; dots = rows.map(() => null); lineName = filt ? "Par added up, these games only (points)" : "Par added up (points)"; dotName = ""; fmt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.round(Math.abs(v)).toLocaleString(); }
+  else if (PV) { line = rows.map((r) => r[PV[0]]); dots = toDate.map((p) => p ? p.par : null); lineName = PV[1]; dotName = filt ? "Par \u00b1 to date, these games only" : "Par \u00b1 to date, this season"; }
   else { line = rows.map((r) => r.td); dots = toDate.map((p) => p ? p.par : null); lineName = "HAPM (time decay)"; dotName = filt ? "Par \u00b1 to date, these games only" : "Par \u00b1 to date, this season"; }
   // y range: fit the line; dots outside are pinned to the edge
   const lv = line.filter((v) => v != null), dv = dots.filter((v) => v != null).sort((a, b) => a - b);
@@ -405,6 +423,8 @@ function chart() {
   if (lastI >= 0 && lastI < N && line[lastI] != null) { el("circle", { cx: X(lastI), cy: Y(line[lastI]), r: 4.5, class: "gend" }, svg); el("text", { x: Math.min(X(lastI) + 7, W - m.r - 30), y: Y(line[lastI]) - 8, class: "gendt" }, svg).textContent = fmt(line[lastI]); }
   $("gleg").innerHTML = `<span class="lg-line"></span> ${lineName}` + (dotName ? ` <span class="lg-dot"></span> ${dotName}` : "") +
     `<span class="ghow">${{ hapm: "The line is his rating after each game: this season so far, combined with his past seasons. Higher = better; 0 = average.",
+      phapm: "The line is his PHAPM time decay after each game (as of the next morning): built to predict his next games, from every season of his stints carried forward with age curves. Higher = better; 0 = average.",
+      p1y: "The line is his PHAPM 1-year after each game (as of the next morning): this season's stints solved with all players together, last season counting lightly. Higher = better; 0 = average.",
       par: "One line per season: his Par \u00b1 so far that season, per 100 possessions, starting at 250 possessions. The band is the uncertainty (\u00b1 1 SE); it narrows as games add up. The square is where the season ended.",
       total: "Every game's Par added up, in points. Climbing = beating par; flat = average; falling = below par. Steeper = better per game." }[view]}</span>`;
   // hover: guide + card; click = open the game; drag = dates
@@ -414,7 +434,7 @@ function chart() {
   const tip = $("gtip"), idxAt = (px) => Math.max(0, Math.min(N - 1, Math.round((px - m.l) / (W - m.l - m.r) * (N - 1))));
   const card = (r) => `<div class="tt-h">${ldate(r.date)} \u00b7 ${r.home ? "vs" : "@"} ${esc(r.opp)} \u00b7 <span class="${r.wl === "W" ? "w" : "lo"}">${r.wl ?? ""} ${r.tm_pts ?? ""}\u2013${r.opp_pts ?? ""}</span></div>` +
     (r.min != null ? `<div>${r.pts} pts \u00b7 ${r.reb} reb \u00b7 ${r.ast} ast \u00b7 PAC ${f1(BYK.pac[2](r), 1)} \u00b7 ${r.min} min \u00b7 +/\u2212 ${f1(r.pm, 0)}</div>` : "") +
-    `<div class="tt-g"><span>Game Par \u00b1</span><b>${r.x ? f1(r.x.par) : ""}</b><span>To date</span><b>${r.c ? f1(r.c.par, 2) : ""}</b><span>HAPM</span><b>${f1(r.td, 2)}</b>${view === "total" ? `<span>Par total</span><b>${fmt(total[rows.indexOf(r)])} pts</b>` : ""}</div><div class="note">Click to open the game</div>`;
+    `<div class="tt-g"><span>Game Par \u00b1</span><b>${r.x ? f1(r.x.par) : ""}</b><span>To date</span><b>${r.c ? f1(r.c.par, 2) : ""}</b>${PV ? `<span>${PV[1]}</span><b>${f1(r[PV[0]], 2)}</b>` : `<span>HAPM</span><b>${f1(r.td, 2)}</b>`}${view === "total" ? `<span>Par total</span><b>${fmt(total[rows.indexOf(r)])} pts</b>` : ""}</div><div class="note">Click to open the game</div>`;
   let b0 = null, brush = null, moved = false;
   const pos = (e) => { const R = svg.getBoundingClientRect(); return e.clientX - R.left; };
   rect.addEventListener("mousemove", (e) => {
