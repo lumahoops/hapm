@@ -279,14 +279,14 @@ function careerTable(P) {
   const rows = inRange(P.seasons).slice().reverse();
   let h = `<table><thead><tr class="g"><th colspan="2"></th>${G.map(g => `<th colspan="${g[1].length}">${g[0] === "HAPM" ? VN() : g[0]}</th>`).join("")}<th class="sep"></th></tr>` +
     `<tr><th class="l">Season</th><th class="l">Team</th>${keys.map(k => `<th>${k === "net" ? VN() : LAB[k]}</th>`).join("")}<th class="ps sep">Poss</th></tr></thead><tbody>`;
-  for (const r of rows) h += `<tr><td class="l">${r.s}</td><td class="l">${r.t}${r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${(e => e ? `<span class="yt om" title="One teammate. Par ${f1(e[2])} with ${e[1]} (${Math.round(100 * e[7])}% of his possessions), ${f1(e[3])} without him (${e[4].toLocaleString()} possessions). Gap ${f1(e[5])} \u00b1${e[6].toFixed(1)}.">1T</span>` : "")(S.OM && S.OM.seasons[r.s] && S.OM.seasons[r.s][PID])}</td>` +
+  for (const r of rows) h += `<tr data-r="${r.s}"><td class="l">${r.s}</td><td class="l">${r.t}${r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${(e => e ? `<span class="yt om" title="One teammate. Par ${f1(e[2])} with ${e[1]} (${Math.round(100 * e[7])}% of his possessions), ${f1(e[3])} without him (${e[4].toLocaleString()} possessions). Gap ${f1(e[5])} \u00b1${e[6].toFixed(1)}.">1T</span>` : "")(S.OM && S.OM.seasons[r.s] && S.OM.seasons[r.s][PID])}</td>` +
     keys.map(k => { const x = val(r, k), p = pct(r, k), e = k === "net" && S.variant === "par" && r.v.par ? r.v.par[5] : null;   // Par: +- instead of the percentile
       return `<td class="v${k === "net" ? " main" : ""}" style="background:${heat(p)}"><span class="x">${sg(x)}</span><span class="p">${e != null ? "\u00b1" + e.toFixed(1) : p == null ? "" : p + "%"}</span></td>`; }).join("") +
     `<td class="ps sep">${r.p.toLocaleString()}</td></tr>`;
   // career line: possession-weighted average over the seasons with a value
   const car = keys.map(k => { let a = 0, w = 0; for (const r of rows) { const x = val(r, k); if (x != null) { a += x * r.p; w += r.p; } } return w ? a / w : null; });
   const tp = rows.reduce((s, r) => s + r.p, 0);
-  h += `<tr class="car"><td class="l">${S.sf || S.st ? "Shown" : "Career"}</td><td class="l">${rows.length} seasons</td>${car.map(x => `<td>${sg(x)}</td>`).join("")}<td class="ps sep">${tp.toLocaleString()}</td></tr>`;
+  h += `<tr class="car" data-r="car"><td class="l">${S.sf || S.st ? "Shown" : "Career"}</td><td class="l">${rows.length} seasons</td>${car.map(x => `<td>${sg(x)}</td>`).join("")}<td class="ps sep">${tp.toLocaleString()}</td></tr>`;
   return h + "</tbody></table>";
 }
 
@@ -297,7 +297,7 @@ function careerTable(P) {
 const CXT = [
   { k: "score", t: "Scoring", g: [["Individual scoring", ["pts100", "pac100", "rts", "ts", "rimp"], "i"],
     ["Total efficiency", ["el", "el_sc"], "i"],
-    ["PAC and rTS by zone", ["pac_rim", "rts_rim", "pac_fh", "rts_fh", "pac_mid", "rts_mid", "pac_three", "rts_three", "pac_ft", "rts_ft"], "i"],
+    ["PAC and rTS by zone", ["pac100", "rts", "pac_rim", "rts_rim", "pac_fh", "rts_fh", "pac_mid", "rts_mid", "pac_three", "rts_three", "pac_ft", "rts_ft"], "i"],
     ["Team on/off, adjusted (aWOWY)", ["a_t_ts", "a_t_crim", "a_t_cmid", "a_t_c3", "a_d_ts", "a_d_crim"], "o"],
     ["Team on/off, for", ["t_ts", "t_rimfg", "t_midfg", "t_3p", "t_ftp"], "o"], ["Team on/off, against", ["d_ts", "d_rimfg", "d_midfg", "d_3p"], "o"]] },
   { k: "shotq", t: "Shot quality", g: [["xPTS", ["xpts100", "xq_all", "xpa100", "xm_all"], "i"],
@@ -308,34 +308,41 @@ const CXT = [
     ["Closest defender, inside 10 ft", ["cdd_in_tight", "cdd_vt_in_efg", "cdd_t_in_efg", "cdd_o_in_efg", "cdd_wo_in_efg"], "i"],
     ["Closest defender, 10+ ft", ["cdd_out_tight", "cdd_vt_out_efg", "cdd_t_out_efg", "cdd_o_out_efg", "cdd_wo_out_efg"], "i"]] },
   { k: "create", t: "Creation and turnovers", g: [["Loads", ["load", "creation_load", "usage_load", "tsa100", "rim_load", "paint_load", "screen_load", "screen_pts"], "i"],
-    ["Self creation", ["load_share", "unast", "unast2", "unast3"], "i"],
-    ["Passing", ["ast100", "pot100", "ftast100", "rim_ast100", "sec100", "hkr"], "i"],
+    // sections are presets: a column may repeat across them (sTOV under Self creation, cTOV under Passing)
+    ["Self creation", ["load", "usage_load", "load_share", "unast", "unast2", "unast3", "stov"], "i"],
+    ["Passing", ["creation_load", "ast100", "pot100", "ftast100", "rim_ast100", "sec100", "hkr", "ctov", "ast_adj"], "i"],
     ["Drives", ["drives100", "drivepts100", "drive_passp", "drive_tovp"], "i"],
-    ["Paint touches", ["ptch", "ptch_ppt", "ptch_pass", "ptch_tov"], "i"],
     ["Turnovers", ["ctov", "stov", "badpass"], "i"],
-    ["Team on/off, adjusted (aWOWY)", ["a_t_tov", "a_d_tov", "ast_adj"], "o"],
-    ["Team on/off, for", ["t_tov", "ast_onoff"], "o"], ["Team on/off, against", ["d_tov"], "o"]] },
+    ["Team on/off, adjusted (aWOWY)", ["a_t_tov", "ast_adj"], "o"],
+    ["Team on/off, for", ["t_tov", "ast_onoff"], "o"]] },
   { k: "diet", t: "Shot diet", g: [["Individual shot diet", ["rim_rate", "rim100", "dunk100", "mid_rate", "par3", "fg3a100", "ftr", "fta100", "fd_shoot100"], "i"],
     ["Team on/off, adjusted (aWOWY)", ["a_t_srim", "a_t_s3", "a_d_srim"], "o"],
     ["Team on/off, for", ["t_rim", "t_mid", "t_r3", "t_fta"], "o"], ["Team on/off, against", ["d_rim", "d_mid", "d_r3", "d_fta"], "o"]] },
-  { k: "reb", t: "Rebounding", g: [["Individual rebounding", ["drbp", "orbp", "dreb100", "oreb100"], "i"],
-    ["Rebound tracking, defensive", ["drbp_ch", "drbp_chadj", "drbp_cont", "drbp_chn"], "i"], ["Rebound tracking, offensive", ["orbp_ch", "orbp_chadj", "orbp_cont", "orbp_chn"], "i"], ["Team on/off, adjusted (aWOWY)", ["a_t_orb", "a_d_drb"], "o"], ["Team on/off, for", ["t_orb"], "o"], ["Team on/off, against", ["d_drb"], "o"]] },
+  { k: "reb", t: "Rebounding", g: [["Individual rebounding", ["drbp", "dreb100", "orbp", "oreb100"], "i"],
+    ["Rebound tracking, defensive", ["drbp_ch", "drbp_chadj", "drbp_cont", "drbp_chn"], "i"], ["Rebound tracking, offensive", ["orbp_ch", "orbp_chadj", "orbp_cont", "orbp_chn"], "i"], ["Team on/off, adjusted (aWOWY)", ["a_d_drb", "a_t_orb"], "o"], ["Team on/off, against", ["d_drb"], "o"], ["Team on/off, for", ["t_orb"], "o"]] },
   { k: "def", t: "Defense", g: [["Individual defense", ["stlp", "blkp", "rimblk100", "con2_100", "con3_100", "stopp", "pf100"], "i"],
     ["Hustle", ["defl", "chg", "loose", "dbox"], "i"],
-    ["Closest defender (NBA.com defense dashboard)", ["dfg_rim", "dfga_rim", "dfg_all", "dfga_all", "dfg_3", "dfg_gt15"], "i"]] },
-  { k: "oo", t: "On/off", g: [["Adjusted on/off (aWOWY)", ["aw_net", "aw_ortg", "aw_drtg"], "o"],
-    ["xPTS-RAPM, one season", ["xr_N", "xr_O", "xr_D", "cr_N", "cr_O", "cr_D"], "o", "Impact (xPTS-RAPM)"],
-    ["Defender distance (2026-27 only)", ["xrd_N", "xrd_O", "xrd_D", "orp_N"], "o", "Impact (xPTS-RAPM)"]] },
+    ["Closest defender (NBA.com defense dashboard)", ["dfg_rim", "dfga_rim", "dfg_all", "dfga_all", "dfg_3", "dfg_gt15"], "i"],
+    ["Team defense, adjusted (aWOWY)", ["aw_drtg", "a_d_ts", "a_d_crim", "a_d_tov", "a_d_drb"], "o"],
+    ["Opponents' shot frequency, adjusted (aWOWY)", ["a_d_srim", "a_d_smid", "a_d_s3", "a_d_sft"], "o"],
+    ["Team on/off, against: frequency", ["d_rim", "d_mid", "d_r3", "d_fta"], "o"], ["Team on/off, against: conversion", ["d_ts", "d_rimfg", "d_midfg", "d_3p"], "o"],
+    ["Team on/off, against: turnovers and rebounds", ["d_tov", "d_drb"], "o"]] },
+  { k: "oo", t: "aWOWY", g: [["Adjusted on/off (aWOWY)", ["aw_net", "aw_ortg", "aw_drtg"], "o"],
+    ["Shot frequency, adjusted (aWOWY)", ["a_t_srim", "a_t_smid", "a_t_s3", "a_t_sft", "a_d_srim", "a_d_smid", "a_d_s3", "a_d_sft"], "o"],
+    ["Conversion, adjusted (aWOWY)", ["a_t_ts", "a_t_crim", "a_t_cmid", "a_t_c3", "a_t_cft", "a_d_ts", "a_d_crim"], "o"],
+    ["Turnovers and rebounds, adjusted (aWOWY)", ["a_t_tov", "a_d_tov", "a_d_drb", "a_t_orb"], "o"],
+    ["xPTS-RAPM, 3 seasons (time-decayed)", ["xr3_N", "xr3_O", "xr3_D", "cr3_N", "cr3_O", "cr3_D"], "o", "Impact (xPTS-RAPM)"],
+    ["xPTS-RAPM, one season", ["xr_N", "xr_O", "xr_D", "cr_N", "cr_O", "cr_D"], "o", "Impact (xPTS-RAPM)"]] },
   { k: "pt", t: "Play types", pt: true },
   { k: "c", t: "Custom" }];
 const SYNT = [["iso", "Isolation"], ["pnrb", "PnR ball handler"], ["pnrr", "PnR roll man"], ["post", "Post-up"], ["spot", "Spot-up"], ["hand", "Handoff"],
   ["offs", "Off screen"], ["cut", "Cut"], ["trans", "Transition"], ["putb", "Putback"]];
 const PTS = [["transition", "Transition"], ["drive", "Drive"], ["pullup", "Pull-up"], ["spotup", "Spot-up"], ["post", "Post"], ["cut", "Cut"], ["putback", "Putback"]];
-const CX = { sec: {}, tab: "score", pt: "pac", ps: "luma", fq: false, view: "all", oo: "adj", unit: "100", ov: {}, sort: null, q: "", hide: false, edit: false, eq: "", meta: null, data: {}, custom: null };
+const CX = { sec: {}, tab: "score", pt: "pac", ps: "luma", fq: false, view: "all", oo: "adj", xw: "3", unit: "100", ov: {}, sort: null, q: "", hide: false, edit: false, eq: "", meta: null, data: {}, custom: null };
 const CXK = "hapm_ctx_v2";
-try { const z = JSON.parse(localStorage.getItem(CXK) || "{}"); if (z.unit && !["100", "g", "t"].includes(z.unit)) z.unit = "100"; for (const k of ["tab", "pt", "ps", "fq", "view", "oo", "ov", "hide", "unit", "sec"]) if (z[k] != null) CX[k] = z[k]; } catch {}
+try { const z = JSON.parse(localStorage.getItem(CXK) || "{}"); if (z.unit && !["100", "g", "t"].includes(z.unit)) z.unit = "100"; for (const k of ["tab", "pt", "ps", "fq", "view", "oo", "xw", "ov", "hide", "unit", "sec"]) if (z[k] != null) CX[k] = z[k]; } catch {}
 if (!CXT.some(t => t.k === CX.tab)) CX.tab = "score"; if (CX.ps === "sd") CX.ps = "so"; if (!["pac", "pps"].includes(CX.pt)) CX.pt = "pac";
-const cxSave = () => { try { localStorage.setItem(CXK, JSON.stringify({ sec: CX.sec, tab: CX.tab, pt: CX.pt, ps: CX.ps, fq: CX.fq, view: CX.view, oo: CX.oo, ov: CX.ov, hide: CX.hide, unit: CX.unit })); } catch {} };
+const cxSave = () => { try { localStorage.setItem(CXK, JSON.stringify({ sec: CX.sec, tab: CX.tab, pt: CX.pt, ps: CX.ps, fq: CX.fq, view: CX.view, oo: CX.oo, xw: CX.xw, ov: CX.ov, hide: CX.hide, unit: CX.unit })); } catch {} };
 const bxKey = "hapm_box_custom";
 function bxCustom() {
   if (CX.custom) return CX.custom;
@@ -371,7 +378,7 @@ function unitVal(c, x, poss, gp, min, onp) {
   return min > 0 ? 36 * tot / min : null;
 }
 const unitDec = c => !scales(c) ? c.dec : CX.unit === "t" ? 0 : 1;
-const tabKeys = T => T.k === "c" ? bxCustom() : CX.ov[T.k] || T.g.flatMap(g => g[1]);
+const tabKeys = T => T.k === "c" ? bxCustom() : CX.ov[T.k] || [...new Set(T.g.flatMap(g => g[1]))];
 function cxGroups() {      // [[label, [col meta ...], layer "i" | "o"]] for the subtab shown
   const M = CX.meta, T = CXT.find(t => t.k === CX.tab), pick = ks => ks.map(k => M.byk[k]).filter(Boolean);
   let gs;
@@ -407,6 +414,25 @@ function cxQuery(q, cols) {
   }
   return { f: r => tests.every(t => t(r)), bad };
 }
+// Line the Context rows up with the ratings rows beside them: same row heights, first rows level. Only when the two tables
+// sit side by side in season order (no sort, no filter); narrow screens stack them and nothing moves.
+function alignCtx() {
+  const L = $("tables"), lt = L && L.querySelector("table"), rt = $("bxt");
+  if (L) L.style.marginTop = ""; if (rt) rt.parentElement.style.marginTop = "";
+  document.querySelectorAll("#tables tr[data-r], #bxt tr[data-r]").forEach(tr => { tr.style.height = ""; });
+  if (!lt || !rt || S.tab !== "career" || CX.sort || CX.q) return;
+  const lb = L.getBoundingClientRect(), rb = $("boxp").getBoundingClientRect();
+  if (rb.left < lb.right - 4) return;
+  const lr = [...lt.querySelectorAll("tbody tr[data-r]")], rr = Object.fromEntries([...rt.querySelectorAll("tbody tr[data-r]")].map(t => [t.dataset.r, t]));
+  const pairs = lr.map(a => [a, rr[a.dataset.r]]).filter(p => p[1]);
+  const hs = pairs.map(([a, b]) => Math.max(a.getBoundingClientRect().height, b.getBoundingClientRect().height));
+  pairs.forEach(([a, b], i) => { a.style.height = b.style.height = hs[i] + "px"; });
+  if (!pairs.length) return;
+  const d = pairs[0][1].getBoundingClientRect().top - pairs[0][0].getBoundingClientRect().top;
+  if (d > 0) L.style.marginTop = d + "px"; else if (d < 0) rt.parentElement.style.marginTop = (-d) + "px";
+}
+addEventListener("resize", () => { clearTimeout(alignCtx.t); alignCtx.t = setTimeout(alignCtx, 150); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignCtx());
 async function ctxRender(P) {
   const box = $("boxp"); if (!box) return;
   if (CX.hide) { box.innerHTML = `<button class="btn" id="cxshow">Show context</button>`; $("cxshow").onclick = () => { CX.hide = false; cxSave(); ctxRender(P); }; return; }
@@ -416,7 +442,10 @@ async function ctxRender(P) {
   // team on/off: the adjusted (aWOWY) groups show by default; raw for / against is the other choice in the picker
   const ooRaw = g => /^Team on\/off, (for|against)/.test(g[0]), ooAdj = g => /aWOWY/.test(g[0]);
   const ooPick = groups0.some(ooRaw) && groups0.some(ooAdj);
-  const groups = ooPick ? groups0.filter(g => CX.oo === "raw" ? !ooAdj(g) : !ooRaw(g)) : groups0, cols = groups.flatMap(g => g[1]), M = CX.meta;
+  // xPTS-RAPM: 3 seasons (time-decayed) by default, one season in the picker
+  const xw3 = g => /^xPTS-RAPM, 3 seasons/.test(g[0]), xw1 = g => /^xPTS-RAPM, one season/.test(g[0]);
+  const xwPick = groups0.some(xw3) && groups0.some(xw1);
+  const groups = (ooPick ? groups0.filter(g => CX.oo === "raw" ? !ooAdj(g) : !ooRaw(g)) : groups0).filter(g => !xwPick || (CX.xw === "1" ? !xw3(g) : !xw1(g))), cols = groups.flatMap(g => g[1]), M = CX.meta;
   const counts = ["plays", "on_p", "off_p"].map(k => M.byk[k]).filter(Boolean);
   const hasO = !T.pt && T.k !== "c" && (CX.ov[T.k] || T.g.flatMap(g => g[1])).some(k => M.byk[k] && isOO(M.byk[k]));
   const hasI = !T.pt && T.k !== "c" && (CX.ov[T.k] || T.g.flatMap(g => g[1])).some(k => M.byk[k] && !isOO(M.byk[k]));
@@ -427,13 +456,16 @@ async function ctxRender(P) {
     `<span class="seg" id="cxunit">${UNITS.map(([k, t]) => `<button data-u="${k}"${CX.unit === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span>` +
     (hasO && hasI ? `<span class="seg" id="cxview">${[["all", "Everything"], ["i", "Individual"], ["o", "Team on/off"]].map(([k, t]) => `<button data-v="${k}"${CX.view === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span>` : "") +
     (ooPick && CX.view !== "i" ? `<span class="seg" id="cxoo" title="Team on/off: opponent- and teammate-adjusted (aWOWY), or raw on minus off">${[["adj", "Adjusted (aWOWY)"], ["raw", "Raw on/off"]].map(([k, t]) => `<button data-o="${k}"${(CX.oo === "raw" ? "raw" : "adj") === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span>` : "") +
+    (xwPick ? `<span class="seg" id="cxxw" title="xPTS-RAPM window: three seasons weighted toward this one, or this season alone">${[["3", "3 seasons"], ["1", "1 season"]].map(([k, t]) => `<button data-w="${k}"${(CX.xw === "1" ? "1" : "3") === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span>` : "") +
     (!T.pt ? `<button class="btn${CX.edit ? " on" : ""}" id="bxedit">${CX.edit ? "Done" : "Edit columns"}</button>` : "") +
     `<input type="search" id="cxq" class="cxq" placeholder="Filter: ${esc(cols[0] ? cols[0].h : "PAC")} > 1, season >= 2020, BOS" value="${esc(CX.q)}" title="Comma-separated. A column name with > < >= <= = and a number; season >= 2020; a team (BOS); or any word in the season or team."><span class="note" id="cxqn"></span></div>`;
   let body = "";
   const view = CX.view !== "all" && hasO && hasI ? CX.view : "all";
   const gview = view === "all" ? groups : groups.filter(g => g[2] === view);
   const secs = T.pt ? [] : gview.map(g => g[0]), sec = secs.includes(CX.sec[T.k]) ? CX.sec[T.k] : "";
-  const gshow = sec ? gview.filter(g => g[0] === sec) : gview;
+  // All: a stat repeated across preset sections shows once, in its first section
+  const seen = new Set(), gshow = sec ? gview.filter(g => g[0] === sec)
+    : gview.map(g => [g[0], g[1].filter(c => !seen.has(c.k) && seen.add(c.k)), g[2], g[3]]).filter(g => g[1].length);
   const cshow = gshow.flatMap(g => g[1]);
   if (!B) body = '<p class="note">No box stats for this player.</p>';
   else if (!cshow.length) body = `<p class="note">${T.pt ? (CX.ps === "luma" ? "LUMA play types start in 2021-22." : "Synergy starts in 2015-16.") : "Nothing picked. Use Edit columns to choose stats."}</p>`;
@@ -442,8 +474,10 @@ async function ctxRender(P) {
     const onI = M.byk.on_p ? M.byk.on_p.i : -1;
     const mk = (s, t, poss, vals, pcts, gp, min) => ({ s, t, x: Object.fromEntries(all.map(c => [c.k, unitVal(c, vals[c.i], poss, gp, min, onI >= 0 ? vals[onI] : null)])),
       p: Object.fromEntries(all.map(c => [c.k, scales(c) && CX.unit !== "100" ? null : pcts[c.i]])) });
-    let rows = inRange(B.s.map(r => ({ ...mk(r[0], team[r[0]] || r[1] || "", r[2], r[3], r[4], r[5], r[6]), w: r[2] || 0 })));
-    rows = rows.filter(r => cshow.some(c => r.x[c.k] != null));
+    // rows = the seasons of the ratings table beside it (same order, so the two tables line up); no box row = empty cells
+    const byS = Object.fromEntries(B.s.map(r => [r[0], r]));
+    let rows = inRange(P.seasons).map(ps => { const r = byS[ps.s];
+      return r ? { ...mk(r[0], team[r[0]] || r[1] || "", r[2], r[3], r[4], r[5], r[6]), w: r[2] || 0 } : { s: ps.s, t: ps.t || "", x: {}, p: {}, w: 0 }; });
     const { f, bad } = cxQuery(CX.q, all), n0 = rows.length;
     rows = rows.filter(f);
     const so = CX.sort && all.find(c => c.k === CX.sort.k);
@@ -471,14 +505,15 @@ async function ctxRender(P) {
     body = `<div class="bxwrap"><table id="bxt"><thead><tr class="band"><th colspan="${2 + counts.length}"></th>${bands.map(b => `<th colspan="${b[1]}" class="gsep bd-${b[2]}">${b[0]}</th>`).join("")}</tr>` +
       `<tr class="g"><th colspan="2"></th><th colspan="${counts.length}" class="ps">Count</th>${gshow.map(g => `<th colspan="${g[1].length}" class="gsep">${esc(g[0])}</th>`).join("")}</tr>` +
       `<tr><th class="l tk${CX.sort ? "" : " sorted"}" data-sk="">Season</th><th class="l">Team</th>${counts.map(c => th(c, false, " ps")).join("")}${gshow.map(g => g[1].map((c, j) => th(c, j === 0)).join("")).join("")}</tr></thead><tbody>` +
-      rows.map(r => `<tr><td class="l">${r.s}</td><td class="l">${esc(r.t)}</td>${counts.map(c => `<td class="ps">${fmtC(r.x[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => cell(c, r, j === 0)).join("")).join("")}</tr>`).join("") +
-      (car && !CX.q ? `<tr class="car"><td class="l" title="${ranged ? "The shown seasons combined: totals added, everything else weighted by possessions." : ""}">${ranged ? "Shown" : "Career"}</td><td class="l"></td>${counts.map(c => `<td class="ps">${fmtC(car[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => `<td class="cv${j === 0 ? " gsep" : ""}">${fmtC(car[c.k], c)}</td>`).join("")).join("")}</tr>` : "") +
+      rows.map(r => `<tr data-r="${r.s}"><td class="l">${r.s}</td><td class="l">${esc(r.t)}</td>${counts.map(c => `<td class="ps">${fmtC(r.x[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => cell(c, r, j === 0)).join("")).join("")}</tr>`).join("") +
+      (car && !CX.q ? `<tr class="car" data-r="car"><td class="l" title="${ranged ? "The shown seasons combined: totals added, everything else weighted by possessions." : ""}">${ranged ? "Shown" : "Career"}</td><td class="l"></td>${counts.map(c => `<td class="ps">${fmtC(car[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => `<td class="cv${j === 0 ? " gsep" : ""}">${fmtC(car[c.k], c)}</td>`).join("")).join("")}</tr>` : "") +
       "</tbody></table></div>";
   }
   const how = `<p class="note">Counts are per 100 possessions, or per game / season totals with Per game / Totals (rates and on/off stay as they are; plays per 100 = per 100 possessions on the floor). Small number: percentile among that season's players with 1,000+ possessions (per 100 view). Green: 85th or better, red: 15th or worse; style stats (LOAD, rim rate, drives) show a percentile but no color. Team on/off: his team with him on the floor minus off, same season (games he played), not adjusted; for = his team, against = opponents. Adjusted (aWOWY, 2008-09 on): opponents' strength and their shooting luck away from the rim taken out. Box stats from <a href="https://lumahoops.org/advanced">LUMA Advanced Box Metrics</a>; xPTS = LUMA expected points (2021-22 on; zones rim 0-3 ft, short 4-9 ft, mid 10+ ft twos, three; PAC zones in Scoring follow shot types: rim, floater, mid, three, FT); drives, paint touches, rebound tracking, closest-defender shots, the defense dashboard and Synergy from NBA.com (tracking 2013-14 on, Synergy 2015-16 on; the season in progress updates weekly).</p>`;
   const focus = document.activeElement && document.activeElement.id === "cxq" ? $("cxq").selectionStart : null;
   const secBar = secs.length > 1 ? `<div class="cxsec" id="cxsec"><button data-g=""${sec ? "" : ' class="on"'}>All</button>${secs.map(g => `<button data-g="${esc(g)}"${g === sec ? ' class="on"' : ""}>${esc(g)}</button>`).join("")}</div>` : "";
   box.innerHTML = tabs + tools + secBar + (CX.edit && !T.pt ? bxEditor(T) : "") + body + how;
+  alignCtx();
   if ($("cxqn")) $("cxqn").textContent = CX.qn || "";
   if (focus != null) { const q = $("cxq"); q.focus(); q.setSelectionRange(focus, focus); }
   $("cxtabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { CX.tab = b.dataset.t; CX.sort = null; CX.edit = CX.tab === "c" && !localStorage.getItem(bxKey); cxSave(); hash(); ctxRender(P); });
@@ -488,6 +523,9 @@ async function ctxRender(P) {
   if ($("ptfq")) $("ptfq").onclick = () => { CX.fq = !CX.fq; cxSave(); ctxRender(P); };
   box.querySelectorAll("#cxsec [data-g]").forEach(b => b.onclick = () => { CX.sec[T.k] = b.dataset.g; cxSave(); ctxRender(P); });
   box.querySelectorAll("#cxunit [data-u]").forEach(b => b.onclick = () => { CX.unit = b.dataset.u; cxSave(); ctxRender(P); });
+  box.querySelectorAll("#cxxw [data-w]").forEach(b => b.onclick = () => { CX.xw = b.dataset.w;   // keep the xPTS-RAPM section open across the switch
+    if (/^xPTS-RAPM, /.test(CX.sec[T.k] || "")) CX.sec[T.k] = CX.xw === "1" ? "xPTS-RAPM, one season" : "xPTS-RAPM, 3 seasons (time-decayed)";
+    cxSave(); ctxRender(P); });
   box.querySelectorAll("#cxoo [data-o]").forEach(b => b.onclick = () => { CX.oo = b.dataset.o; cxSave(); ctxRender(P); });
   box.querySelectorAll("#cxview [data-v]").forEach(b => b.onclick = () => { CX.view = b.dataset.v; cxSave(); ctxRender(P); });
   if ($("bxedit")) $("bxedit").onclick = () => { CX.edit = !CX.edit; ctxRender(P); };
@@ -588,7 +626,7 @@ async function mates() {      // shared possessions over the seasons chosen; net
 })();
 </script>
 <script src="/games.js?v=ba6fe76c29"></script>
-<div class="plinks">Teammates in 2022-23: <a href="../../player/jordan-poole/">Jordan Poole</a>, <a href="../../player/donte-divincenzo/">Donte DiVincenzo</a>, <a href="../../player/stephen-curry/">Stephen Curry</a>, <a href="../../player/jonathan-kuminga/">Jonathan Kuminga</a>, <a href="../../player/ty-jerome/">Ty Jerome</a>, <a href="../../player/klay-thompson/">Klay Thompson</a>, <a href="../../player/moses-moody/">Moses Moody</a>, <a href="../../player/anthony-lamb/">Anthony Lamb</a>, <a href="../../player/draymond-green/">Draymond Green</a>, <a href="../../player/andrew-wiggins/">Andrew Wiggins</a>, <a href="../../player/kevon-looney/">Kevon Looney</a>, <a href="../../player/james-wiseman/">James Wiseman</a> &middot; Seasons: <a href="../../2014-15/">2014-15</a> <a href="../../2015-16/">2015-16</a> <a href="../../2016-17/">2016-17</a> <a href="../../2017-18/">2017-18</a> <a href="../../2018-19/">2018-19</a> <a href="../../2019-20/">2019-20</a> <a href="../../2020-21/">2020-21</a> <a href="../../2021-22/">2021-22</a> <a href="../../2022-23/">2022-23</a> &middot; <a href="../../players/">All players A to Z</a> &middot; <a href="../../">NBA HAPM leaders</a></div>
+<div class="plinks">Teammates in 2022-23: <a href="../../player/jordan-poole/">Jordan Poole</a>, <a href="../../player/donte-divincenzo/">Donte DiVincenzo</a>, <a href="../../player/stephen-curry/">Stephen Curry</a>, <a href="../../player/jonathan-kuminga/">Jonathan Kuminga</a>, <a href="../../player/klay-thompson/">Klay Thompson</a>, <a href="../../player/ty-jerome/">Ty Jerome</a>, <a href="../../player/moses-moody/">Moses Moody</a>, <a href="../../player/anthony-lamb/">Anthony Lamb</a>, <a href="../../player/draymond-green/">Draymond Green</a>, <a href="../../player/andrew-wiggins/">Andrew Wiggins</a>, <a href="../../player/kevon-looney/">Kevon Looney</a>, <a href="../../player/james-wiseman/">James Wiseman</a> &middot; Seasons: <a href="../../2014-15/">2014-15</a> <a href="../../2015-16/">2015-16</a> <a href="../../2016-17/">2016-17</a> <a href="../../2017-18/">2017-18</a> <a href="../../2018-19/">2018-19</a> <a href="../../2019-20/">2019-20</a> <a href="../../2020-21/">2020-21</a> <a href="../../2021-22/">2021-22</a> <a href="../../2022-23/">2022-23</a> &middot; <a href="../../players/">All players A to Z</a> &middot; <a href="../../">NBA HAPM leaders</a></div>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9efe75416ae84c8cbda0b97ae9263407"}'></script>
 <script defer src="/site.js"></script>
 <script>(function(){var d=document.documentElement,s=document.getElementById('cmode');if(!s)return;
