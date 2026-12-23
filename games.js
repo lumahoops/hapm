@@ -197,7 +197,7 @@ function shell() {
     <label>Seasons <select id="gs0"></select> to <select id="gs1"></select></label>
     <div id="gsum" class="gsum"></div>
   </div>
-  <div class="gchartbox"><div class="gview"><span class="seg" id="gview"><button data-v="hapm" title="HAPM (time decay) after each game: how good he is">HAPM</button><button data-v="phapm" title="PHAPM time decay after each game (daily values from 2026-27 on)">PHAPM</button><button data-v="p1y" title="PHAPM 1-year after each game (daily values from 2026-27 on)">PHAPM 1-year</button><button data-v="par" title="Par \u00b1 to date in each season, per 100 possessions, with one standard error: what he has done this season on its own">Par \u00b1</button><button data-v="total" title="Par added up game by game, in points: how much he has added">Par total</button></span><span class="gleg" id="gleg"></span></div>
+  <div class="gchartbox"><div class="gview"><span class="seg" id="gview"><button data-v="hapm" title="HAPM (time decay) after each game: how good he is">HAPM (Legacy)</button><button data-v="phapm" title="PHAPM time decay after each game (daily values from 2026-27 on)">PHAPM</button><button data-v="p1y" title="PHAPM 1-year after each game (daily values from 2026-27 on)">PHAPM 1-year</button><button data-v="par" title="Par \u00b1 to date in each season, per 100 possessions, with one standard error: what he has done this season on its own">Par \u00b1</button><button data-v="total" title="Par added up game by game, in points: how much he has added">Par total</button></span><span class="gleg" id="gleg"></span></div>
     <div id="gchart" class="gchart"></div><div id="gtip" class="gtip" hidden></div></div>
   <div class="gmonths" id="gmonths"></div>
   <div class="gtools" id="gtools">
@@ -1139,6 +1139,9 @@ window.stintsTab = async function () {
 };
 
 // ---------------------------------------------------------------- entry (called by player.html render())
+window.gamesSeason = function (s, view) {     // Career tab: a season row was clicked -> its games and chart
+  if (G.ready) Object.assign(G.st, { s0: s, s1: s, from: "", to: "", g: "", mo: "" }, view ? { view } : {});
+};
 window.gamesTab = async function () {
   shell();
   if (!G.ready) { readHash(); G.ready = true; }

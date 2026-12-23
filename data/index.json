@@ -178,7 +178,7 @@
    "season": "2026-27",
    "players": 422,
    "qualified_poss": 400,
-   "team_poss": 2771
+   "team_poss": 2790
   }
  ],
  "variants": [
@@ -188,17 +188,17 @@
   "phapm"
  ],
  "labels": {
-  "1y": "HAPM 1-year",
+  "1y": "HAPM 1-year (Legacy)",
   "p1y": "PHAPM 1-year (new)",
   "par": "Par (raw)",
   "phapm": "PHAPM time decay (new)"
  },
- "default_variant": "1y",
+ "default_variant": "p1y",
  "default_share": 30,
  "current": {
   "season": "2026-27",
   "through_game": 1230,
-  "games": 434,
-  "updated": "2026-12-22T08:22Z"
+  "games": 437,
+  "updated": "2026-12-23T08:20Z"
  }
 }
