@@ -113,7 +113,7 @@
   tr.flt td { background:var(--card); padding:1px 2px; } tr.flt input { width:38px; font-size:10.5px; padding:1px 2px; border:1px solid #c9ccd2; }
   tr.flt input::placeholder { color:#a3a6ad; } tr.flt input.set { border-color:var(--rose); background:var(--rose-tint); }
   .hp { color:var(--rose); font-weight:600; }
-  a.pl { color:inherit; text-decoration:none; } a.pl:hover { color:var(--rose); text-decoration:underline; }
+  .brand a { color:inherit; text-decoration:none; }  a.pl { color:inherit; text-decoration:none; } a.pl:hover { color:var(--rose); text-decoration:underline; }
   .status { margin:0 auto 6px; color:var(--mute); font-size:11.5px; text-align:center; }
   details.guide { max-width:1180px; margin:22px auto 0; } details.guide[open] > summary { margin-bottom:6px; }
   .guide table { width:100%; font-size:11.5px; }
@@ -216,11 +216,60 @@
   @media (prefers-reduced-motion: reduce) { a.luma:hover .lw span, a.luma:focus-visible .lw span { animation:none; text-shadow:0 0 5px currentColor; } }
   a.luma:hover .ar, a.luma:focus-visible .ar { color:var(--ink); }
   a.luma:focus-visible { outline:1px dotted var(--mute); outline-offset:2px; }
+
+  /* top: the three explainers side by side, then every control on one line; Filters is the only solid button */
+  .hows { display:flex; flex-wrap:wrap; gap:0 26px; padding:0 16px; border-bottom:1px solid var(--line); } .hows details.how { border:0; padding:7px 0; } .hows details.how[open] { flex:1 0 100%; order:2; border-top:1px solid var(--line); }
+  .bar { position:relative; gap:6px 9px; padding:9px 16px; } .bar .dash { color:var(--mute); margin:0 5px; } .bar #variant { width:146px; } .bar #pos { width:104px; } .bar #team { width:88px; } .bar #q { width:112px; } .bar .mpl { white-space:nowrap; } .bar #mp { width:46px; padding:3px 2px 3px 5px; } .bar #mpv { min-width:0; margin-left:2px; }
+  .bar .seg button { white-space:nowrap; } .bar .seg button.on { background:var(--rose-tint); color:var(--rose); font-weight:600; } #eachl { border:0; }
+  #fbtn { font:inherit; font-weight:600; background:var(--card); color:var(--rose); border:1px solid var(--rose); padding:3px 10px; cursor:pointer; white-space:nowrap; } #fbtn:hover, #fbtn.on { background:var(--rose-tint); } #fbtn i, .mnu i { font-style:normal; font-size:10px; }
+  .mnu { position:relative; } .mnu > summary { list-style:none; border:1px solid #b9bcc3; background:var(--card); padding:3px 9px; cursor:pointer; white-space:nowrap; } .mnu > summary::-webkit-details-marker { display:none; } .mnu > summary:hover, .mnu[open] > summary, .mnu.on > summary { border-color:var(--rose); color:var(--rose); } html[data-theme="graphite"] .mnu > summary { border-color:#55565C; }
+  .mnu .mp { position:absolute; z-index:35; right:0; top:calc(100% + 4px); background:var(--card); border:1px solid var(--ink); box-shadow:0 8px 26px rgba(0,0,0,.22); padding:10px; } .mnu .mp .chips { flex-wrap:wrap; width:236px; margin:0 0 9px; } .mnu .mh { color:var(--mute); margin:0 0 5px; } .mnu .mp a.btn { display:block; text-align:center; margin-top:10px; } .mnu .mp .chips button { text-align:left; padding:4px 9px; }
+  .mnu .mp label { display:flex; align-items:center; gap:6px; margin:0 0 7px; white-space:nowrap; } .mnu .mp label > span { width:78px; } .mnu .mp select, .mnu .mp input { width:150px; }
+  .lay:not(.noside):not(.stacked) { grid-template-columns:var(--sw, 340px) minmax(0, 1fr) var(--sw, 340px); }
+  .status .src { display:block; color:var(--rose); font-weight:600; }
+  #asofl { white-space:nowrap; } #asofl input { width:112px; padding-right:2px; } .bar .chips button { white-space:nowrap; padding:3px 8px; }
+  .bar .chips button[data-g=zn]:disabled { display:none; }
+  @media (min-width: 761px) and (max-width: 1500px) { .bar { gap:6px; padding:9px 12px; } .bar #q { width:104px; }  .bar #variant { width:147px; } #fbtn { padding:4px 11px; } .mnu > summary { padding:3px 7px; } }
+  @media (min-width: 761px) and (max-width: 1400px) { .bar #q { width:78px; } .bar #variant { width:138px; } .bar #pos { width:98px; } }
+  /* Filters box: opens under the bar, over the board */
+  #fbox { display:none; position:absolute; z-index:30; left:16px; right:16px; max-width:1290px; background:var(--card); border:1px solid #b9bcc3; box-shadow:0 3px 12px rgba(0,0,0,.10); } #fbox.open { display:block; }
+  .ftop { display:flex; flex-wrap:wrap; align-items:flex-end; gap:0 10px; padding:6px 12px 0; border-bottom:1px solid var(--line); } #ftabs { display:flex; flex-wrap:wrap; }
+  #ftabs button { font:inherit; border:0; border-bottom:2px solid transparent; background:none; color:var(--mute); padding:4px 0 6px; margin-right:16px; cursor:pointer; } #ftabs button:hover { color:var(--ink); } #ftabs button.on { border-color:var(--rose); color:var(--ink); font-weight:600; }
+  #ffind { width:170px; margin:0 0 6px auto; }
+  #fsheet { padding:10px 12px 12px; columns:4 285px; column-gap:16px; max-height:calc(100vh - 220px); min-height:200px; overflow-y:auto; }
+  #fsheet col.n { width:42px; } #fsheet thead td { height:17px; }
+  #fsheet table { width:100%; margin:0 0 10px; break-inside:avoid; font-size:12px; table-layout:fixed; } #fsheet td, #fsheet th { border:1px solid var(--line); padding:0; height:22px; }
+  #fsheet th { text-align:left; padding:0 7px; font-weight:400; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--card); position:static; cursor:default; } #fsheet th i { font-style:normal; color:var(--mute); font-size:10.5px; margin-left:3px; }
+  #fsheet th button { font:inherit; font-weight:600; border:0; background:none; color:var(--ink); padding:0; cursor:pointer; } #fsheet th button:hover { color:var(--rose); text-decoration:underline; } #fsheet tr:is(.sd, .sa) th button { color:var(--rose); }
+  #fsheet td { width:41px; background:var(--card); text-align:center; } #fsheet thead th { background:var(--head); vertical-align:middle; font-weight:700; } #fsheet thead td { background:var(--head); color:var(--mute); font-size:10.5px; } #fsheet th > div { display:flex; flex-wrap:wrap; align-items:center; column-gap:4px; height:21px; line-height:21px; overflow:hidden; }
+  #fsheet input { display:block; width:100%; height:21px; border:0; background:none; text-align:center; padding:0 2px; font-variant-numeric:tabular-nums; } #fsheet input:focus { outline:2px solid var(--rose); outline-offset:-2px; background:var(--card); } #fsheet input.bad { color:#c0392b; text-decoration:underline; }
+  #fsheet tr.set th button, #fsheet tr.set input { color:var(--rose); font-weight:700; } #fsheet tr.sd th button::after { content:" \25BC"; font-size:9px; } #fsheet tr.sa th button::after { content:" \25B2"; font-size:9px; } #fsheet td.x { background:none; } #fsheet .late { color:var(--mute); font-size:10.5px; width:auto; } #fsheet .none { color:var(--mute); padding:10px; }
+  html[data-theme="graphite"] #fsheet input { background:none; } html[data-theme="graphite"] #fbox { border-color:#6a6b72; }
+  .fbot { display:flex; align-items:center; gap:14px; padding:7px 12px; border-top:1px solid #b9bcc3; color:var(--mute); font-size:11.5px; } .fbot b { color:var(--ink); font-size:13px; } .fbot .sp { margin-left:auto; } .fbot button { font:inherit; font-size:12px; border:1px solid #b9bcc3; background:var(--card); color:var(--ink); padding:3px 14px; cursor:pointer; } #fbox .fbot button { border:0; background:none; color:var(--rose); padding:3px 4px; text-decoration:underline; } 
+  #acts { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; margin:0 0 7px; } #acts:empty { display:none; } #acts button { font:inherit; font-size:11.5px; border:0; background:none; color:var(--mute); padding:1px 6px; cursor:pointer; } #acts button:hover { color:var(--ink); } #acts button span { color:var(--rose); } #acts button.all { background:none; border-color:transparent; color:var(--rose); text-decoration:underline; }
+  .mrow { display:block; margin:10px auto 0; font:inherit; border:1px solid #b9bcc3; background:var(--card); color:var(--rose); padding:4px 14px; cursor:pointer; }
+  @media (max-width: 760px) { .hows { flex-direction:column; } .hows details.how { padding:6px 0; } .hows details.how[open] { order:0; } .mnu { position:static; } .mnu .mp { left:16px; right:16px; } .mnu .mp .chips { width:auto; } .top { flex-wrap:wrap; row-gap:4px; } .top .stamp { margin-left:0; } .links a:first-child { margin-left:0; }
+    #fbox { position:fixed; inset:0 !important; max-width:none; border:0; flex-direction:column; } #fbox.open { display:flex; } #ftabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } #ftabs button { white-space:nowrap; padding:7px 10px; } #ffind { width:100%; order:-1; font-size:16px; margin:0 0 6px; }
+    #fsheet { flex:1; columns:1; max-height:none; } #fsheet td, #fsheet th { height:34px; } #fsheet input { height:33px; font-size:16px; } #fsheet col.n { width:50px; } #fsheet th > div { height:33px; line-height:33px; } .fbot { flex-wrap:wrap; } .fbot .hint { display:none; } .fbot button { padding:7px 16px; } }
+
+  /* With / without view */
+  .ow { display:none !important; } body.vw .ow { display:inline-flex !important; align-items:center; gap:4px; } body.vw :is(#eachl, #asofl, #pos, .mpl, #fbtn, .bar > .chips, #mmore) { display:none !important; } #wmp { width:62px; } #wcm { width:470px; columns:3; } #wcm > div { break-inside:avoid; margin-bottom:8px; } #wcm b { display:block; font-size:11.5px; } #wcm label { display:flex; gap:5px; padding:1px 0; margin:0; } #wcm input[type=checkbox] { width:auto; margin:0; } .bar .ow input[type=checkbox] { accent-color:var(--rose); } #wcm input { accent-color:var(--rose); } #wom { width:300px; } #wom label { display:block; margin:0 0 8px; } #wom input { width:auto; } .wdf div { display:flex; align-items:center; justify-content:center; gap:5px; } .wdf i { font-style:normal; } .wdf select { font:inherit; font-weight:700; color:var(--ink); background:transparent; border:0; border-bottom:1px dotted var(--mute); appearance:none; -webkit-appearance:none; padding:1px 2px; cursor:pointer; max-width:210px; text-overflow:ellipsis; field-sizing:content; } .wdf option { color:#111; background:#fff; } #status .lnk { font:inherit; border:0; background:none; color:var(--rose); cursor:pointer; padding:0 2px; } #wcm .wcb button { font:inherit; margin-right:6px; } body.vw .ow.mnu { display:inline-block !important; }
+  body.vw.wby :is(#wside, #wdet, #wcd) { display:none !important; } body.vw:not(.wby) #wst { display:none !important; } #wst { max-width:230px; } body.vw #variant { width:128px; } body.vw #q { width:96px; } @media (max-width:1420px) { body.vw #variant { width:100px; } body.vw #q { width:56px; } body.vw .bar { column-gap:4px; } body.vw .bar button, body.vw .bar summary { padding-left:5px; padding-right:5px; } } @media (min-width:1421px) { body.vw .bar { column-gap:5px; } body.vw .bar button, body.vw .bar summary { padding-left:6px; padding-right:6px; } } body.vw #team { width:66px; } body.vw #wmp { width:54px; } body.vw .bar { column-gap:5px; } body.vw .bar button, body.vw .bar summary { padding-left:6px; padding-right:6px; } #wby { font:inherit; background:var(--card); color:var(--ink); border:1px solid var(--line); padding-top:4px; padding-bottom:4px; cursor:pointer; } #wby.on { border-color:var(--rose); color:var(--rose); font-weight:600; } :is(#main, .mainc).wws th.wdf div { display:flex; justify-content:center; align-items:center; gap:5px; } :is(#main, .mainc).wws th.wdf select { font:inherit; font-size:11.5px; }
+  #lay.wwl { grid-template-columns:340px minmax(0, 1fr) !important; max-width:min(1500px, 100%); } #lay.wwl:has(:is(#main, .mainc).many) { max-width:min(1780px, 100%); } .lay.wwl #pzR { display:none; } .lay.wwl .wrap { overflow-x:auto; padding:0; } .lay.wwl .guide { display:none; }
+  .wro { width:100%; font-size:12px; margin:0; } .wro td, .wro th { padding:3px 5px; } .wro td.n { overflow:hidden; text-overflow:ellipsis; max-width:132px; } .wro td.rt { font-weight:600; min-width:40px; } .wro td.wb { padding:0; } .wro td.wb button { font:inherit; font-size:11px; border:0; background:none; color:var(--mute); padding:4px 6px; width:100%; cursor:pointer; } .wro td.wb button:hover { color:var(--ink); } .wro td.wb.on { background:var(--rose); } .wro td.wb.on button { color:#fff; font-weight:600; } html[data-theme="graphite"] .wro td.wb.on { background:#B5577A; }
+  :is(#main, .mainc).wws { font-size:12.5px; } :is(#main, .mainc).wws td { padding:3px 7px; } :is(#main, .mainc).wws td.v { min-width:52px; line-height:1.1; } :is(#main, .mainc).wws td.v .x { font-size:13px; } :is(#main, .mainc).wws td.v.main .x { font-size:14px; } :is(#main, .mainc).wws th.g0 { background:#e1e2e6; } html[data-theme="graphite"] :is(#main, .mainc).wws th.g0 { background:#45464C; } :is(#main, .mainc).wws td.won { font-weight:700; } :is(#main, .mainc).wws td.wof { color:var(--mute); } :is(#main, .mainc).wws td.ps { border-left:1px solid var(--line); }
+  :is(#main, .mainc).wws th.g1 { position:relative; } :is(#main, .mainc).wws .gx { position:absolute; right:0; top:0; bottom:0; border:0; background:inherit; color:var(--mute); font:inherit; font-size:14px; line-height:1; padding:0 5px; cursor:pointer; opacity:0; } :is(#main, .mainc).wws th.g1:hover .gx, :is(#main, .mainc).wws .gx:focus-visible { opacity:1; } :is(#main, .mainc).wws .gx:hover { color:var(--ink); } @media (hover:none) { :is(#main, .mainc).wws .gx { opacity:.6; } }
+  :is(#main, .mainc).wws.many td { padding:3px 4px; } :is(#main, .mainc).wws.many th { padding-left:3px; padding-right:3px; } :is(#main, .mainc).wws.many td.v { min-width:42px; }
+  :is(#main, .mainc).wws .wx { border:0; background:none; padding:0 2px; } :is(#main, .mainc).wws .wx button { border:0; background:none; color:var(--mute); cursor:pointer; font-size:14px; opacity:0; } :is(#main, .mainc).wws tr:hover .wx button, :is(#main, .mainc).wws .wx button:focus-visible { opacity:1; } .wmsg { border:0 !important; color:var(--mute); padding:30px 20px !important; }
+  @media (min-width:761px) and (max-width:1535px) { .bar { gap:5px; } .bar #view button { padding-left:6px; padding-right:6px; } .bar > .chips button { padding-left:5px; padding-right:5px; } .bar #pos { width:92px; } .bar #q { width:92px; } }
+  @media (min-width:761px) and (max-width:1420px) { .bar #variant { width:128px; } .bar #pos { width:84px; } .bar #team { width:74px; } .bar #q { width:66px; } .bar #view button { padding-left:5px; padding-right:5px; } .bar .dash { margin:0 3px; } .bar .mpl input { width:36px; } #fbtn { padding-left:7px; padding-right:7px; } }
+  @media (max-width:900px) { #lay.wwl { grid-template-columns:minmax(0, 1fr) !important; } #lay.wwl > * { grid-column:1; grid-row:auto; min-width:0; } .lay.wwl .wrap { order:-1; } #wcm { width:280px; columns:1; } }
+  body:not(.vw) :is(#wsA, #wsB, #wadd) { display:none; } #wadd { display:block; margin:16px auto 0; font:inherit; font-size:12.5px; padding:6px 14px; border:1px dashed var(--line); background:none; color:var(--mute); cursor:pointer; } #wadd:hover { color:var(--ink); border-color:var(--mute); } .wsh { margin:0 0 22px; cursor:pointer; } #wsB .wsh { margin:22px 0 0; } .wsh .ttl { margin-top:0; } .wsh:hover .ttl { color:var(--rose); } .wsx { font:inherit; font-weight:400; font-size:16px; line-height:1; border:0; background:none; color:var(--mute); cursor:pointer; padding:0 6px; margin-left:4px; opacity:0; } .wsh:hover .wsx, .ttl:hover .wsx, .wsx:focus-visible { opacity:1; } .wsx:hover { color:var(--ink); } @media (hover:none) { .wsx { opacity:.7; } } #main.wws.wsa { box-shadow:-3px 0 0 var(--rose); }
 </style>
 </head>
 <body data-root="../" data-season="2001-02">
 <div class="top">
-  <h1 class="brand">HAPM</h1><a class="luma" href="https://lumahoops.org/?ref=hapm" title="LUMA Basketball Research" aria-label="HAPM by LUMA Basketball Research (opens lumahoops.org)"><span class="by" aria-hidden="true">by</span><span class="lw" aria-hidden="true"><span>&Lambda;</span><span>U</span><span>M</span><span>A</span></span><span class="ar" aria-hidden="true">&#8599;</span></a><span class="sub">Held-Out Adjusted Plus-Minus</span>
+  <h1 class="brand"><a href="./">HAPM</a></h1><a class="luma" href="https://lumahoops.org/?ref=hapm" title="LUMA Basketball Research" aria-label="HAPM by LUMA Basketball Research (opens lumahoops.org)"><span class="by" aria-hidden="true">by</span><span class="lw" aria-hidden="true"><span>&Lambda;</span><span>U</span><span>M</span><span>A</span></span><span class="ar" aria-hidden="true">&#8599;</span></a><span class="sub">Held-Out Adjusted Plus-Minus</span>
   <span class="tip" tabindex="0">?<span class="box">
     <b>HAPM</b> measures how many points per 100 possessions a player's stints produced above or below expectation. The other nine
     players in each of his stints are rated without any of his possessions. Their ratings give the margin the stint would
@@ -231,7 +280,7 @@
   <span class="links"><a id="cmplink" href="compare/">Compare players</a> <a href="https://lumahoops.org/research/stabilization-of-nba-plus-minus-metrics#sec:par">Paper preview</a> <a href="https://github.com/lumahoops/NBA/tree/main/hapm">Yearly outputs on GitHub &#8599;</a> <a href="https://github.com/lumahoops/held-out-estimation">Reproduce on GitHub &#8599;</a></span>
   <span class="stamp" id="stamp"></span><span class="seg cmode" id="cmode"><button data-m="light">Light</button><button data-m="graphite">Graphite</button></span>
 </div>
-<details class="how"><summary><span class="ar">&#9656;</span> What is HAPM?</summary>
+<div class="hows"><details class="how"><summary><span class="ar">&#9656;</span> What is HAPM?</summary>
   <p class="lead tech"><span class="hp">HAPM</span> (held-out adjusted plus-minus) is a player's value in points per 100 possessions. Whereas RAPM solves for all 10 players at once and splits each stint's result among them, <span class="hp">HAPM</span> holds the player out, estimates each of his stints from the other nine players, and credits him with the actualized difference. The board's default, <span class="hp">PHAPM</span> 1-year, uses those held-out values for the season in progress and solves the roster together, so a team's values add up to its margin.</p>
 </details>
 <details class="how"><summary><span class="ar">&#9656;</span> How HAPM works</summary>
@@ -337,25 +386,36 @@
   </div>
   </div>
 </details>
-<div class="bar">
-  <label>Seasons <select id="from"></select></label><label>to <select id="to"></select></label>
-  <label>Version <select id="variant"></select></label>
-  <label title="Per 100: points per 100 possessions he is on the floor. Minutes-weighted: the same value times his share of his team's possessions (capped at 100%), so it counts how much he played and the minimum can stay at 0%.">Units <select id="unit"><option value="rate">Per 100</option><option value="mw">Minutes-weighted</option></select></label>
-  <label id="asofl" title="The board as it stood after that day's games. Past seasons use that season's full-season expectations for the other nine players (who led looking back, not what was known then).">On <input type="date" id="asof"> <button id="asofx" class="lnk" title="Back to the latest date">Latest</button></label>
-  <label id="rcwl" title="The rank-change column: how many places each player moved over this many days, among the players shown">Rank change <select id="rcw"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
-  <label>Position <select id="pos"><option value="">All</option><option value="G">Guards</option><option value="W">Wings</option><option value="B">Bigs</option>
-    <option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select></label>
-  <label>Team <select id="team"><option value="">All teams</option></select></label>
-  <label title="Minimum share of his team's possessions he was on the floor for, weighted the way the version weights seasons, counting only seasons since he entered the league. 0% shows everyone who played.">Min poss <input type="range" id="mp" min="0" max="100" step="1"> <span id="mpv"></span></label>
-  <input type="search" id="q" placeholder="Search player">
-  <span class="seg" id="view"><button data-v="p" class="on">Players</button><button data-v="t">Teams</button></span>
-  <label>Columns <span class="chips" id="open"><button data-g="od">Off / Def</button><button data-g="sv">Shot value</button><button data-g="zn">Zones</button><button data-g="pv">Possession value</button><button data-g="th">Team help</button><button data-g="op">Opponents</button></span></label>
-  <span class="chips"><button id="fbtn" title="Show minimum / maximum boxes under each column">Filters</button><button id="fclr" title="Clear all column filters" style="display:none">Clear filters</button></span>
-  <a class="btn" id="csv" href="#">CSV</a>
 </div>
+<div class="bar">
+  <span class="bg1"><select id="from" aria-label="From season" title="From season"></select><span class="dash">to</span><select id="to" aria-label="To season" title="To season"></select></span>
+  <span class="seg" id="eachl" title="Several seasons at once: one averaged row per player, or a row for each of his seasons"><span class="seg" id="each"><button data-v="0" class="on">Average</button><button data-v="1">Every season</button></span></span>
+  <select aria-label="Version" title="Version" id="variant"></select>
+  <label id="asofl" title="The board as it stood after that day's games. Past seasons use that season's full-season expectations for the other nine players (who led looking back, not what was known then).">On <input type="date" id="asof"><button id="asofx" class="lnk" title="Back to the latest date">Latest</button></label>
+  <select aria-label="Position" title="Position" id="pos"><option value="">All positions</option><option value="G">Guards</option><option value="W">Wings</option><option value="B">Bigs</option>
+    <option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
+  <select aria-label="Team" title="Team" id="team"><option value="">All teams</option></select>
+  <label class="mpl" title="Minimum share of his team's possessions he was on the floor for, weighted the way the version weights seasons, counting only seasons since he entered the league. 0% shows everyone who played.">Min poss <input type="number" id="mp" min="0" max="100" step="5"><span id="mpv"></span></label>
+  <input type="search" id="q" placeholder="Search player">
+  <span class="seg" id="view"><button data-v="p" class="on">Players</button><button data-v="t">Teams</button><button data-v="w">With / without</button></span>
+  <label class="ow">Min poss <input type="number" id="wmp" min="0" step="50" placeholder="0"></label>
+  <span class="seg ow" id="wside"><button data-v="n">Overall</button><button data-v="o">Offense</button><button data-v="d">Defense</button></span>
+  <span class="seg ow" id="wdet"><button data-v="s">Summary</button><button data-v="p">Parts</button><button data-v="v" title="Where the net rating comes from, in points per 100 possessions">Points</button></span>
+  <select class="ow" id="wst" aria-label="Stat" title="The stat each column shows"></select>
+  <button class="ow" id="wby" title="One row per season, a column for each on and off mix">By season</button>
+  <details class="mnu ow" id="wcd"><summary>Columns <i>&#9662;</i></summary><div class="mp" id="wcm"></div></details>
+  <details class="mnu ow" id="wod"><summary>More <i>&#9662;</i></summary><div class="mp" id="wom"><label title="Par &plusmn; with the opponents' threes and free throws made at the league rate. It cuts the error bars by about 11% and predicts the rest of the season slightly better."><input type="checkbox" id="wlk"> Shooting luck out</label> <label title="Which minutes count when a player joined, left or sat out">Count <select id="wcnt"><option value="tog">when all are on the team</option><option value="gm">games they all played</option><option value="all">every game</option></select></label></div></details>
+  <button id="fbtn" title="Minimum, maximum or percentile for any stat"><span id="fbt">Filters</span> <i>&#9662;</i></button>
+  <span class="chips"><button data-g="sv" title="Shot Value and its parts">Shot Value</button><button data-g="zn" title="Every part by shot zone">Zones</button><button data-g="pv" title="Possession Value and its parts">Possession Value</button></span>
+  <details class="mnu" id="mmore"><summary>More <i>&#9662;</i></summary><div class="mp"><label title="Per 100: points per 100 possessions he is on the floor. Minutes-weighted: the same value times his share of his team's possessions (capped at 100%), so it counts how much he played and the minimum can stay at 0%."><span>Units</span><select id="unit"><option value="rate">Per 100</option><option value="mw">Minutes-weighted</option></select></label>
+    <label id="rcwl" title="The rank-change column: how many places each player moved over this many days, among the players shown"><span>Rank change</span><select id="rcw"><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+    <a class="btn" id="csv" href="#">Download CSV</a></div></details>
+</div>
+<div id="fbox" role="dialog" aria-label="Filters"><div class="ftop"><div id="ftabs"></div><input type="search" id="ffind" placeholder="Find a stat"></div><div id="fsheet"></div>
+<div class="fbot"><span id="fcount"></span><span class="hint">Type a number to filter. Click a name to sort.</span><button id="fclr" class="sp">Clear</button><button id="fdone">Done</button></div></div>
 <div class="pzstrip" id="pzstrip"></div>
 <div class="lay noside" id="lay"><aside class="pzside" id="pzL"></aside>
-<div class="wrap"><h2 class="ttl" id="ttl">NBA HAPM leaders, 2001-02</h2><div class="status" id="status"></div><table id="main"><thead id="th"><tr><th>Rk</th><th>Player</th><th>Pos</th><th>Team</th><th>PHAPM</th><th>Off</th><th>Def</th><th class="ps">Poss</th></tr></thead><tbody id="rows"><tr><td>1</td><td><a href="../player/dirk-nowitzki/">Dirk Nowitzki</a></td><td>C</td><td>DAL</td><td>+9.03</td><td>+7.59</td><td>+1.44</td><td class="ps">5,519</td></tr><tr><td>2</td><td><a href="../player/shaquille-o-neal/">Shaquille O&#x27;Neal</a></td><td>C</td><td>LAL</td><td>+8.68</td><td>+5.00</td><td>+3.68</td><td class="ps">4,449</td></tr><tr><td>3</td><td><a href="../player/andrei-kirilenko/">Andrei Kirilenko</a></td><td>SF</td><td>UTA</td><td>+8.61</td><td>+3.10</td><td>+5.51</td><td class="ps">4,024</td></tr><tr><td>4</td><td><a href="../player/tim-duncan/">Tim Duncan</a></td><td>PF</td><td>SAS</td><td>+8.32</td><td>+3.52</td><td>+4.80</td><td class="ps">5,956</td></tr><tr><td>5</td><td><a href="../player/rasheed-wallace/">Rasheed Wallace</a></td><td>PF</td><td>POR</td><td>+8.10</td><td>+3.52</td><td>+4.58</td><td class="ps">5,401</td></tr><tr><td>6</td><td><a href="../player/kevin-garnett/">Kevin Garnett</a></td><td>PF</td><td>MIN</td><td>+7.68</td><td>+5.31</td><td>+2.37</td><td class="ps">5,914</td></tr><tr><td>7</td><td><a href="../player/eddie-jones/">Eddie Jones</a></td><td>SG</td><td>MIA</td><td>+7.61</td><td>+2.40</td><td>+5.21</td><td class="ps">5,586</td></tr><tr><td>8</td><td><a href="../player/tracy-mcgrady/">Tracy McGrady</a></td><td>SG</td><td>ORL</td><td>+7.43</td><td>+4.33</td><td>+3.10</td><td class="ps">5,297</td></tr><tr><td>9</td><td><a href="../player/terry-porter/">Terry Porter</a></td><td>PG</td><td>SAS</td><td>+7.36</td><td>+2.62</td><td>+4.74</td><td class="ps">2,362</td></tr><tr><td>10</td><td><a href="../player/ben-wallace/">Ben Wallace</a></td><td>C</td><td>DET</td><td>+7.18</td><td>+3.11</td><td>+4.07</td><td class="ps">5,366</td></tr><tr><td>11</td><td><a href="../player/dikembe-mutombo/">Dikembe Mutombo</a></td><td>C</td><td>PHI</td><td>+7.15</td><td>0.00</td><td>+7.15</td><td class="ps">5,281</td></tr><tr><td>12</td><td><a href="../player/john-stockton/">John Stockton</a></td><td>PG</td><td>UTA</td><td>+7.07</td><td>+3.90</td><td>+3.16</td><td class="ps">4,754</td></tr><tr><td>13</td><td><a href="../player/steve-francis/">Steve Francis</a></td><td>PG</td><td>HOU</td><td>+7.06</td><td>+5.01</td><td>+2.05</td><td class="ps">4,006</td></tr><tr><td>14</td><td><a href="../player/paul-pierce/">Paul Pierce</a></td><td>SG</td><td>BOS</td><td>+6.56</td><td>+4.56</td><td>+1.99</td><td class="ps">6,370</td></tr><tr><td>15</td><td><a href="../player/andre-miller/">Andre Miller</a></td><td>PG</td><td>CLE</td><td>+6.32</td><td>+6.05</td><td>+0.27</td><td class="ps">5,631</td></tr><tr><td>16</td><td><a href="../player/allen-iverson/">Allen Iverson</a></td><td>SG</td><td>PHI</td><td>+6.17</td><td>+2.99</td><td>+3.18</td><td class="ps">4,940</td></tr><tr><td>17</td><td><a href="../player/shawn-marion/">Shawn Marion</a></td><td>SF</td><td>PHX</td><td>+6.09</td><td>+3.00</td><td>+3.09</td><td class="ps">5,718</td></tr><tr><td>18</td><td><a href="../player/shane-battier/">Shane Battier</a></td><td>SF</td><td>MEM</td><td>+6.08</td><td>+2.36</td><td>+3.72</td><td class="ps">5,815</td></tr><tr><td>19</td><td><a href="../player/david-robinson/">David Robinson</a></td><td>C</td><td>SAS</td><td>+6.02</td><td>+0.67</td><td>+5.35</td><td class="ps">4,171</td></tr><tr><td>20</td><td><a href="../player/joe-smith/">Joe Smith</a></td><td>C</td><td>MIN</td><td>+5.99</td><td>+1.45</td><td>+4.54</td><td class="ps">3,625</td></tr><tr><td>21</td><td><a href="../player/eduardo-najera/">Eduardo Najera</a></td><td>PF</td><td>DAL</td><td>+5.88</td><td>+4.05</td><td>+1.83</td><td class="ps">2,550</td></tr><tr><td>22</td><td><a href="../player/jason-kidd/">Jason Kidd</a></td><td>PG</td><td>NJN</td><td>+5.84</td><td>+3.97</td><td>+1.87</td><td class="ps">5,735</td></tr><tr><td>23</td><td><a href="../player/ryan-bowen/">Ryan Bowen</a></td><td>SF</td><td>DEN/DAL</td><td>+5.67</td><td>+1.47</td><td>+4.19</td><td class="ps">3,078</td></tr><tr><td>24</td><td><a href="../player/kobe-bryant/">Kobe Bryant</a></td><td>SG</td><td>LAL</td><td>+5.55</td><td>+5.57</td><td>−0.01</td><td class="ps">5,654</td></tr><tr><td>25</td><td><a href="../player/bruce-bowen/">Bruce Bowen</a></td><td>SF</td><td>SAS</td><td>+5.52</td><td>+2.14</td><td>+3.37</td><td class="ps">3,000</td></tr><tr><td>26</td><td><a href="../player/baron-davis/">Baron Davis</a></td><td>PG</td><td>CHH</td><td>+5.45</td><td>+4.59</td><td>+0.86</td><td class="ps">6,194</td></tr><tr><td>27</td><td><a href="../player/clifford-robinson/">Clifford Robinson</a></td><td>PF</td><td>DET</td><td>+5.43</td><td>+2.35</td><td>+3.08</td><td class="ps">5,337</td></tr><tr><td>28</td><td><a href="../player/rashard-lewis/">Rashard Lewis</a></td><td>SF</td><td>SEA</td><td>+5.35</td><td>+3.45</td><td>+1.91</td><td class="ps">4,782</td></tr><tr><td>29</td><td><a href="../player/elton-brand/">Elton Brand</a></td><td>PF</td><td>LAC</td><td>+5.28</td><td>+4.97</td><td>+0.32</td><td class="ps">5,618</td></tr><tr><td>30</td><td><a href="../player/hedo-turkoglu/">Hedo Turkoglu</a></td><td>SF</td><td>SAC</td><td>+5.22</td><td>+2.90</td><td>+2.31</td><td class="ps">3,845</td></tr><tr><td>31</td><td><a href="../player/wesley-person/">Wesley Person</a></td><td>SG</td><td>CLE</td><td>+5.11</td><td>+4.53</td><td>+0.59</td><td class="ps">5,238</td></tr><tr><td>32</td><td><a href="../player/bo-outlaw/">Bo Outlaw</a></td><td>PF</td><td>PHX/ORL</td><td>+5.07</td><td>+0.20</td><td>+4.87</td><td class="ps">3,352</td></tr><tr><td>33</td><td><a href="../player/devean-george/">Devean George</a></td><td>SF</td><td>LAL</td><td>+4.99</td><td>+1.76</td><td>+3.23</td><td class="ps">3,259</td></tr><tr><td>34</td><td><a href="../player/wally-szczerbiak/">Wally Szczerbiak</a></td><td>SF</td><td>MIN</td><td>+4.85</td><td>+4.31</td><td>+0.54</td><td class="ps">5,874</td></tr><tr><td>35</td><td><a href="../player/p-j-brown/">P.J. Brown</a></td><td>C</td><td>CHH</td><td>+4.84</td><td>+2.18</td><td>+2.67</td><td class="ps">4,769</td></tr><tr><td>36</td><td><a href="../player/vlade-divac/">Vlade Divac</a></td><td>C</td><td>SAC</td><td>+4.83</td><td>−1.87</td><td>+6.70</td><td class="ps">4,775</td></tr><tr><td>37</td><td><a href="../player/doug-christie/">Doug Christie</a></td><td>SG</td><td>SAC</td><td>+4.78</td><td>+3.30</td><td>+1.48</td><td class="ps">5,574</td></tr><tr><td>38</td><td><a href="../player/horace-grant/">Horace Grant</a></td><td>C</td><td>ORL</td><td>+4.77</td><td>+2.17</td><td>+2.60</td><td class="ps">4,033</td></tr><tr><td>39</td><td><a href="../player/popeye-jones/">Popeye Jones</a></td><td>PF</td><td>WAS</td><td>+4.68</td><td>+2.98</td><td>+1.70</td><td class="ps">3,396</td></tr><tr><td>40</td><td><a href="../player/eric-williams/">Eric Williams</a></td><td>SF</td><td>BOS</td><td>+4.66</td><td>+0.02</td><td>+4.63</td><td class="ps">3,409</td></tr><tr><td>41</td><td><a href="../player/derek-fisher/">Derek Fisher</a></td><td>PG</td><td>LAL</td><td>+4.50</td><td>+3.71</td><td>+0.80</td><td class="ps">3,674</td></tr><tr><td>42</td><td><a href="../player/cuttino-mobley/">Cuttino Mobley</a></td><td>SG</td><td>HOU</td><td>+4.47</td><td>+5.27</td><td>−0.79</td><td class="ps">5,504</td></tr><tr><td>43</td><td><a href="../player/scot-pollard/">Scot Pollard</a></td><td>C</td><td>SAC</td><td>+4.43</td><td>+0.50</td><td>+3.93</td><td class="ps">3,693</td></tr><tr><td>44</td><td><a href="../player/desmond-mason/">Desmond Mason</a></td><td>SF</td><td>SEA</td><td>+4.43</td><td>+2.30</td><td>+2.13</td><td class="ps">4,461</td></tr><tr><td>45</td><td><a href="../player/raef-lafrentz/">Raef LaFrentz</a></td><td>C</td><td>DEN/DAL</td><td>+4.35</td><td>+0.99</td><td>+3.36</td><td class="ps">4,598</td></tr><tr><td>46</td><td><a href="../player/pau-gasol/">Pau Gasol</a></td><td>PF</td><td>MEM</td><td>+4.28</td><td>+3.00</td><td>+1.28</td><td class="ps">5,666</td></tr><tr><td>47</td><td><a href="../player/vince-carter/">Vince Carter</a></td><td>SG</td><td>TOR</td><td>+4.25</td><td>+3.47</td><td>+0.78</td><td class="ps">4,480</td></tr><tr><td>48</td><td><a href="../player/chris-webber/">Chris Webber</a></td><td>PF</td><td>SAC</td><td>+4.23</td><td>+2.86</td><td>+1.37</td><td class="ps">4,175</td></tr><tr><td>49</td><td><a href="../player/jermaine-o-neal/">Jermaine O&#x27;Neal</a></td><td>PF</td><td>IND</td><td>+4.17</td><td>+0.50</td><td>+3.67</td><td class="ps">4,972</td></tr><tr><td>50</td><td><a href="../player/eric-snow/">Eric Snow</a></td><td>PG</td><td>PHI</td><td>+4.15</td><td>+1.53</td><td>+2.62</td><td class="ps">4,033</td></tr></tbody></table>
+<div class="wrap"><div id="wsA"></div><h2 class="ttl" id="ttl">NBA HAPM leaders, 2001-02</h2><div class="status" id="status"></div><div id="acts"></div><table id="main"><thead id="th"><tr><th>Rk</th><th>Player</th><th>Pos</th><th>Team</th><th>PHAPM</th><th>Off</th><th>Def</th><th class="ps">Poss</th></tr></thead><tbody id="rows"><tr><td>1</td><td><a href="../player/dirk-nowitzki/">Dirk Nowitzki</a></td><td>C</td><td>DAL</td><td>+9.03</td><td>+7.59</td><td>+1.44</td><td class="ps">5,519</td></tr><tr><td>2</td><td><a href="../player/shaquille-o-neal/">Shaquille O&#x27;Neal</a></td><td>C</td><td>LAL</td><td>+8.68</td><td>+5.00</td><td>+3.68</td><td class="ps">4,449</td></tr><tr><td>3</td><td><a href="../player/andrei-kirilenko/">Andrei Kirilenko</a></td><td>SF</td><td>UTA</td><td>+8.61</td><td>+3.10</td><td>+5.51</td><td class="ps">4,024</td></tr><tr><td>4</td><td><a href="../player/tim-duncan/">Tim Duncan</a></td><td>PF</td><td>SAS</td><td>+8.32</td><td>+3.52</td><td>+4.80</td><td class="ps">5,956</td></tr><tr><td>5</td><td><a href="../player/rasheed-wallace/">Rasheed Wallace</a></td><td>PF</td><td>POR</td><td>+8.10</td><td>+3.52</td><td>+4.58</td><td class="ps">5,401</td></tr><tr><td>6</td><td><a href="../player/kevin-garnett/">Kevin Garnett</a></td><td>PF</td><td>MIN</td><td>+7.68</td><td>+5.31</td><td>+2.37</td><td class="ps">5,914</td></tr><tr><td>7</td><td><a href="../player/eddie-jones/">Eddie Jones</a></td><td>SG</td><td>MIA</td><td>+7.61</td><td>+2.40</td><td>+5.21</td><td class="ps">5,586</td></tr><tr><td>8</td><td><a href="../player/tracy-mcgrady/">Tracy McGrady</a></td><td>SG</td><td>ORL</td><td>+7.43</td><td>+4.33</td><td>+3.10</td><td class="ps">5,297</td></tr><tr><td>9</td><td><a href="../player/terry-porter/">Terry Porter</a></td><td>PG</td><td>SAS</td><td>+7.36</td><td>+2.62</td><td>+4.74</td><td class="ps">2,362</td></tr><tr><td>10</td><td><a href="../player/ben-wallace/">Ben Wallace</a></td><td>C</td><td>DET</td><td>+7.18</td><td>+3.11</td><td>+4.07</td><td class="ps">5,366</td></tr><tr><td>11</td><td><a href="../player/dikembe-mutombo/">Dikembe Mutombo</a></td><td>C</td><td>PHI</td><td>+7.15</td><td>0.00</td><td>+7.15</td><td class="ps">5,281</td></tr><tr><td>12</td><td><a href="../player/john-stockton/">John Stockton</a></td><td>PG</td><td>UTA</td><td>+7.07</td><td>+3.90</td><td>+3.16</td><td class="ps">4,754</td></tr><tr><td>13</td><td><a href="../player/steve-francis/">Steve Francis</a></td><td>PG</td><td>HOU</td><td>+7.06</td><td>+5.01</td><td>+2.05</td><td class="ps">4,006</td></tr><tr><td>14</td><td><a href="../player/paul-pierce/">Paul Pierce</a></td><td>SG</td><td>BOS</td><td>+6.56</td><td>+4.56</td><td>+1.99</td><td class="ps">6,370</td></tr><tr><td>15</td><td><a href="../player/andre-miller/">Andre Miller</a></td><td>PG</td><td>CLE</td><td>+6.32</td><td>+6.05</td><td>+0.27</td><td class="ps">5,631</td></tr><tr><td>16</td><td><a href="../player/allen-iverson/">Allen Iverson</a></td><td>SG</td><td>PHI</td><td>+6.17</td><td>+2.99</td><td>+3.18</td><td class="ps">4,940</td></tr><tr><td>17</td><td><a href="../player/shawn-marion/">Shawn Marion</a></td><td>SF</td><td>PHX</td><td>+6.09</td><td>+3.00</td><td>+3.09</td><td class="ps">5,718</td></tr><tr><td>18</td><td><a href="../player/shane-battier/">Shane Battier</a></td><td>SF</td><td>MEM</td><td>+6.08</td><td>+2.36</td><td>+3.72</td><td class="ps">5,815</td></tr><tr><td>19</td><td><a href="../player/david-robinson/">David Robinson</a></td><td>C</td><td>SAS</td><td>+6.02</td><td>+0.67</td><td>+5.35</td><td class="ps">4,171</td></tr><tr><td>20</td><td><a href="../player/joe-smith/">Joe Smith</a></td><td>C</td><td>MIN</td><td>+5.99</td><td>+1.45</td><td>+4.54</td><td class="ps">3,625</td></tr><tr><td>21</td><td><a href="../player/eduardo-najera/">Eduardo Najera</a></td><td>PF</td><td>DAL</td><td>+5.88</td><td>+4.05</td><td>+1.83</td><td class="ps">2,550</td></tr><tr><td>22</td><td><a href="../player/jason-kidd/">Jason Kidd</a></td><td>PG</td><td>NJN</td><td>+5.84</td><td>+3.97</td><td>+1.87</td><td class="ps">5,735</td></tr><tr><td>23</td><td><a href="../player/ryan-bowen/">Ryan Bowen</a></td><td>SF</td><td>DEN/DAL</td><td>+5.67</td><td>+1.47</td><td>+4.19</td><td class="ps">3,078</td></tr><tr><td>24</td><td><a href="../player/kobe-bryant/">Kobe Bryant</a></td><td>SG</td><td>LAL</td><td>+5.55</td><td>+5.57</td><td>−0.01</td><td class="ps">5,654</td></tr><tr><td>25</td><td><a href="../player/bruce-bowen/">Bruce Bowen</a></td><td>SF</td><td>SAS</td><td>+5.52</td><td>+2.14</td><td>+3.37</td><td class="ps">3,000</td></tr><tr><td>26</td><td><a href="../player/baron-davis/">Baron Davis</a></td><td>PG</td><td>CHH</td><td>+5.45</td><td>+4.59</td><td>+0.86</td><td class="ps">6,194</td></tr><tr><td>27</td><td><a href="../player/clifford-robinson/">Clifford Robinson</a></td><td>PF</td><td>DET</td><td>+5.43</td><td>+2.35</td><td>+3.08</td><td class="ps">5,337</td></tr><tr><td>28</td><td><a href="../player/rashard-lewis/">Rashard Lewis</a></td><td>SF</td><td>SEA</td><td>+5.35</td><td>+3.45</td><td>+1.91</td><td class="ps">4,782</td></tr><tr><td>29</td><td><a href="../player/elton-brand/">Elton Brand</a></td><td>PF</td><td>LAC</td><td>+5.28</td><td>+4.97</td><td>+0.32</td><td class="ps">5,618</td></tr><tr><td>30</td><td><a href="../player/hedo-turkoglu/">Hedo Turkoglu</a></td><td>SF</td><td>SAC</td><td>+5.22</td><td>+2.90</td><td>+2.31</td><td class="ps">3,845</td></tr><tr><td>31</td><td><a href="../player/wesley-person/">Wesley Person</a></td><td>SG</td><td>CLE</td><td>+5.11</td><td>+4.53</td><td>+0.59</td><td class="ps">5,238</td></tr><tr><td>32</td><td><a href="../player/bo-outlaw/">Bo Outlaw</a></td><td>PF</td><td>PHX/ORL</td><td>+5.07</td><td>+0.20</td><td>+4.87</td><td class="ps">3,352</td></tr><tr><td>33</td><td><a href="../player/devean-george/">Devean George</a></td><td>SF</td><td>LAL</td><td>+4.99</td><td>+1.76</td><td>+3.23</td><td class="ps">3,259</td></tr><tr><td>34</td><td><a href="../player/wally-szczerbiak/">Wally Szczerbiak</a></td><td>SF</td><td>MIN</td><td>+4.85</td><td>+4.31</td><td>+0.54</td><td class="ps">5,874</td></tr><tr><td>35</td><td><a href="../player/p-j-brown/">P.J. Brown</a></td><td>C</td><td>CHH</td><td>+4.84</td><td>+2.18</td><td>+2.67</td><td class="ps">4,769</td></tr><tr><td>36</td><td><a href="../player/vlade-divac/">Vlade Divac</a></td><td>C</td><td>SAC</td><td>+4.83</td><td>−1.87</td><td>+6.70</td><td class="ps">4,775</td></tr><tr><td>37</td><td><a href="../player/doug-christie/">Doug Christie</a></td><td>SG</td><td>SAC</td><td>+4.78</td><td>+3.30</td><td>+1.48</td><td class="ps">5,574</td></tr><tr><td>38</td><td><a href="../player/horace-grant/">Horace Grant</a></td><td>C</td><td>ORL</td><td>+4.77</td><td>+2.17</td><td>+2.60</td><td class="ps">4,033</td></tr><tr><td>39</td><td><a href="../player/popeye-jones/">Popeye Jones</a></td><td>PF</td><td>WAS</td><td>+4.68</td><td>+2.98</td><td>+1.70</td><td class="ps">3,396</td></tr><tr><td>40</td><td><a href="../player/eric-williams/">Eric Williams</a></td><td>SF</td><td>BOS</td><td>+4.66</td><td>+0.02</td><td>+4.63</td><td class="ps">3,409</td></tr><tr><td>41</td><td><a href="../player/derek-fisher/">Derek Fisher</a></td><td>PG</td><td>LAL</td><td>+4.50</td><td>+3.71</td><td>+0.80</td><td class="ps">3,674</td></tr><tr><td>42</td><td><a href="../player/cuttino-mobley/">Cuttino Mobley</a></td><td>SG</td><td>HOU</td><td>+4.47</td><td>+5.27</td><td>−0.79</td><td class="ps">5,504</td></tr><tr><td>43</td><td><a href="../player/scot-pollard/">Scot Pollard</a></td><td>C</td><td>SAC</td><td>+4.43</td><td>+0.50</td><td>+3.93</td><td class="ps">3,693</td></tr><tr><td>44</td><td><a href="../player/desmond-mason/">Desmond Mason</a></td><td>SF</td><td>SEA</td><td>+4.43</td><td>+2.30</td><td>+2.13</td><td class="ps">4,461</td></tr><tr><td>45</td><td><a href="../player/raef-lafrentz/">Raef LaFrentz</a></td><td>C</td><td>DEN/DAL</td><td>+4.35</td><td>+0.99</td><td>+3.36</td><td class="ps">4,598</td></tr><tr><td>46</td><td><a href="../player/pau-gasol/">Pau Gasol</a></td><td>PF</td><td>MEM</td><td>+4.28</td><td>+3.00</td><td>+1.28</td><td class="ps">5,666</td></tr><tr><td>47</td><td><a href="../player/vince-carter/">Vince Carter</a></td><td>SG</td><td>TOR</td><td>+4.25</td><td>+3.47</td><td>+0.78</td><td class="ps">4,480</td></tr><tr><td>48</td><td><a href="../player/chris-webber/">Chris Webber</a></td><td>PF</td><td>SAC</td><td>+4.23</td><td>+2.86</td><td>+1.37</td><td class="ps">4,175</td></tr><tr><td>49</td><td><a href="../player/jermaine-o-neal/">Jermaine O&#x27;Neal</a></td><td>PF</td><td>IND</td><td>+4.17</td><td>+0.50</td><td>+3.67</td><td class="ps">4,972</td></tr><tr><td>50</td><td><a href="../player/eric-snow/">Eric Snow</a></td><td>PG</td><td>PHI</td><td>+4.15</td><td>+1.53</td><td>+2.62</td><td class="ps">4,033</td></tr></tbody></table><div id="wsB"></div><button id="wadd" title="Another sheet below: any team, any years, any players, with the same stat">+ Add a lineup or team</button><button class="mrow" id="more" style="display:none"></button>
 <details class="guide"><summary><span class="ar">&#9656;</span> What the columns show</summary>
 <table><thead><tr><th>Column</th><th>Meaning</th><th>Column</th><th>Meaning</th></tr></thead><tbody>
 <tr><td class="t"><span class="hp">HAPM</span></td><td>Points per 100 possessions his stints produced above or below what the other nine were expected to produce with an average player in his place. 0 is the average rated player; rotation players average about +1.3.</td>
@@ -376,7 +436,7 @@
     <td class="t">1997-98</td><td>The first season has no earlier seasons to rate the other nine, so its values are less certain.</td></tr>
 <tr><td class="t">Games through</td><td>The current season's values include every game up to the number shown.</td>
     <td class="t">Columns</td><td>The buttons show or hide each group. The table opens with <span class="hp">HAPM</span>, Off and Def.</td></tr>
-<tr><td class="t">Filters</td><td>Minimum (&ge;) and maximum (&le;) boxes under each column, in points per 100 possessions (Poss in possessions). Rank and percentiles still count every player.</td>
+<tr><td class="t">Filters</td><td>Opens a sheet of stats with a minimum and a maximum for each. Type a number to filter; the stat becomes a column. Percentile limits use the small number in each cell. Click the name of a stat to sort by it. Rank counts the players who pass; percentiles still count every player with the minimum possessions. Over several seasons, shooting and turnover percentages are weighted by attempts, other stats by possessions.</td>
     <td class="t">Team help</td><td>The margin per 100 possessions his stints were expected to produce with an average player in his place: his teammates' ratings minus his opponents'. High means strong help; low means he played with little. Sort it either way.</td></tr>
 <tr><td class="t">Opponents</td><td>How strong the five players across from him were, per 100 possessions, from the same ratings as Team help. 0 is the league's average opponents; high means tougher lineups, such as a starter whose minutes line up with the other team's best players.</td>
     <td class="t">Versions</td><td>Team help and Opponents follow the selected version: 1-year and Par use that season, and <span class="hp">PHAPM</span> time decay uses every season up to it, newer ones counting more (a season's weight halves every 1.5 seasons).</td></tr>
@@ -392,10 +452,11 @@
 </div>
 <aside class="pzside" id="pzR"></aside></div>
 <div id="pop"></div>
+<script src="/ww.js?v=10443c4062"></script>
 <script>
 const ROOT = document.body.dataset.root || "", PAGE_SEASON = document.body.dataset.season || "";
 const stampTxt = c => (c.updated ? `Updated ${new Date(c.updated).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })} \u00b7 ` : "") + `${c.season}: ${c.games} games`;
-const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:true, op:false }, showF:false, filt:{},
+const S = { meta:null, cache:{}, variant:"hapm", unit:"rate", sort:"net", dir:-1, view:"p", open:{ od:true, sv:false, zn:false, pv:false, th:false, op:false }, filt:{}, adv:[], each:false, lim:300,
   bd:{}, BD:null, rcw:7, help:null, asof:"", I:-1, rw:7, rdir:1, bg:"n", rv:"", cv:"", prev2:{}, prev2v:{}, hzA:"", hzB:"", bdv:{}, bdq:{},
   mvOpen:Object.fromEntries([1, 2].map(k => { try { return [k, localStorage.getItem("hapm_mv" + k) === "1"]; } catch (e) { return [k, false]; } })),
   runOpen:(() => { try { return localStorage.getItem("hapm_run") !== "0"; } catch (e) { return true; } })() };   // bd: data/games/bydate/<season>.json cache; I: as-of date index
@@ -438,6 +499,283 @@ function pctOf(sorted, x) { if (x == null || !sorted || !sorted.length) return n
 async function season(s) { if (!S.cache[s]) S.cache[s] = await (await fetch(`${ROOT}data/${s}.json`)).json(); return S.cache[s]; }
 function setSeg(id, attr, val) { [...$(id).children].forEach(x => x.classList.toggle("on", x.dataset[attr] === val)); }
 
+// ---------------------------------------------------------------- Filters box (2027-01-01): a sheet of stats with a minimum and a maximum, one tab per kind of stat
+// data/boxs/idx.json = who played each season (possessions, age, experience, height, games, medians); data/boxs/<stat>.json = one
+// list per season in the same order, loaded when the stat is used. S.adv = the stats shown as added columns.
+const BX = { idx:null, q:null, F:{}, Q:{}, pos:{}, C:{}, tab:"Main", find:"", pin:new Set(), wait:"" };
+const HPK = [["net", ""], ["o", "Off"], ["d", "Def"], ["sv", "Shot Value"], ["sel", "Selection"], ["selo", "O Selection"], ["seld", "D Selection"], ["conv", "Conversion"], ["convo", "O Conversion"], ["convd", "D Conversion"],
+  ["pv", "Possession Value"], ["gen", "Generation"], ["oreb", "O Reb"], ["dtov", "D TOV"], ["ret", "Retention"], ["otov", "O TOV"], ["dreb", "D Reb"]];
+const ZNK = [["so", "O Sel", "rmtf"], ["sd", "D Sel", "rmtf"], ["co", "O Conv", "rmtf"], ["cd", "D Conv", "ro"]].flatMap(([p, n, z]) => [...z].map(x => [`${p}_${x}`, `${n}, ${ZN[x]}`]));   // the parts by shot zone
+const CTX = { th:"Team help", op:"Opponents" };
+const HPN = Object.fromEntries([...HPK, ...ZNK]), isHP = k => k in HPN;
+const BIO = { age:"Age", e:"Experience", ht:"Height", g:"Games", p:"Possessions" }, BIOT = { age:"His age on February 1 of the season", e:"Seasons since his first NBA season. A rookie is 0.", ht:"Feet-inches, like 6-8" };
+// a percentage over several seasons is weighted by its attempts; everything else by possessions
+const BXW = { fg3p:"fg3a100", ftp:"fta100", fgp:"fga100", efg:"fga100", ts:"tsa100", rts:"tsa100", rimp:"rim100", smidp:"smid100", lmidp:"lmid100", ctov:"load", stov:"usage_load", ptov:"creation_load" };
+const b_ = s => s.split(" ").map(k => "b_" + k);
+const MAIN = [["Player", Object.keys(BIO)], ["@", ["net", "o", "d", "sv", "pv"]], ["Load", b_("load usage_load creation_load rim_load")], ["Scoring", b_("pts100 pac100 ts rts shai2100")],
+  ["Shooting", b_("fg3p fg3a100 ftp fta100 rimp rim_rate")], ["Passing", b_("ast100 pot100 ppac100 rpts")], ["Turnovers", b_("ctov stov ptov")], ["Defense", b_("stlp blkp stopp opp_rimfg_diff")], ["Rebounding", b_("orbp drbp")], ["aWOWY", b_("aw_net aw_ortg aw_drtg")], ["Context", ["th", "op"]]];
+// tab -> stat families (data/boxs idx.fams)
+const TABS = [["Main"], ["PHAPM"], ["Load", "load", "tov"], ["Scoring", "scoring", "shai", "fouls", "box"], ["Shooting", "shooting", "diet", "zones"], ["Passing", "passing"], ["Defense", "defense", "dfg"], ["Rebounding", "rates", "trk_reb"],
+  ["On/off", "onoff", "awowy", "onoff_o", "onoff_d"], ["Play types", "ptype", "syn_o", "syn_d"], ["Tracking", "drives", "paint", "shotq"], ["Expected points", "xpts", "xrapm"]];
+const inch = t => { const m = String(t).trim().match(/^(\d)\s*[-'\u2019 ]\s*(\d{1,2})["\u201d]?$/); return m ? +m[1] * 12 + +m[2] : t; };
+const feet = x => x === "" || x == null || isNaN(+x) ? "" : `${Math.floor(x / 12)}-${x % 12}`;
+const bxC = k => BX.C[k.slice(2)];
+const colN = k => isHP(k) ? (k === "net" ? VN() : HPN[k]) : BIO[k] || CTX[k] || (bxC(k) ? bxC(k).h : k.slice(2));
+const fmtB = (c, x) => x == null ? "" : ((c.sg ? (x > 0 ? "+" : x < 0 ? "\u2212" : "") : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(c.dec ?? 1));
+const fmtK = (k, x) => k === "ht" ? feet(x) : isHP(k) ? (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x) : String(x).replace("-", "\u2212");
+const rid = r => r.s ? r.i + "|" + r.s : r.i;
+const isEA = () => S.each && S.range.length > 1;
+const statTip = c => [c.name, c.d, c.f, c.from > "1997-98" ? `From ${c.from}.` : ""].filter(Boolean).join("\n");
+const att = x => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+function bxIdx() { return BX.q || (BX.q = fetch(`${ROOT}data/boxs/idx.json`).then(x => x.ok ? x.json() : null).catch(() => null).then(j => { if (!j) return null;
+  BX.idx = j; for (const c of j.cols) BX.C[c.k] = c;
+  for (const [s, d] of Object.entries(j.seasons)) BX.pos[s] = new Map(d.i.map((p, n) => [p, n])); return j; })); }
+function bxGet(k) { return BX.Q[k] || (BX.Q[k] = fetch(`${ROOT}data/boxs/${k}.json`).then(x => x.ok ? x.json() : {}).catch(() => ({})).then(j => { BX.F[k] = j; })); }
+const bxNeed = () => [...new Set(S.adv.filter(k => k.startsWith("b_")).flatMap(k => { const b = k.slice(2), w = BXW[b]; return S.range.length > 1 && !S.each && w ? [b, w] : [b]; }))];
+function bxAttach(rows) {            // age, experience, height, games and the added stats on every row; renders again when a file arrives
+  const ks = bxNeed(), miss = ks.filter(k => !BX.F[k]), w = (BX.idx ? "" : "idx ") + miss.join(" ");
+  if (w && w !== BX.wait && !BX.dead) { BX.wait = w; Promise.all([bxIdx(), ...miss.map(bxGet)]).then(() => { if (BX.wait === w) BX.wait = ""; if (!BX.idx) { BX.dead = true; return; } if (w.startsWith("idx")) drawBox(); render(); }); }
+  if (!BX.idx) return;
+  const keys = S.adv.filter(k => k.startsWith("b_") && BX.F[k.slice(2)]);
+  for (const r of rows) { const ss = r.s ? [r.s] : S.range;
+    for (const s of ss) { const n = BX.pos[s] && BX.pos[s].get(r.i); if (n == null) continue; const d = BX.idx.seasons[s];
+      r.age = d.a[n]; r.e = d.e[n]; r.ht = d.ht[n] ?? r.ht; r.g = (r.g || 0) + (d.g[n] || 0); }
+    for (const k of keys) { const b = k.slice(2), F = BX.F[b], W = ss.length > 1 && BXW[b] ? BX.F[BXW[b]] : null; let a = 0, w = 0;
+      for (const s of ss) { const n = BX.pos[s] && BX.pos[s].get(r.i); if (n == null || !F[s]) continue; const x = F[s][n]; if (x == null) continue;
+        const q = BX.idx.seasons[s].p[n] * (W ? (W[s] && W[s][n]) || 0 : 1); a += x * q; w += q; }
+      r[k] = w ? a / w : null; } }
+}
+function advCols(have) {             // the added stats as columns, after the board's own
+  const G = [{ id:"adv", label:"Added stats" }], H = new Set(have.map(c => c.k));
+  return S.adv.filter(k => !H.has(k)).map(k => { if (isHP(k)) return { k, t:colN(k), v:1, path:G, h:`${VN()}: ${HPN[k]}, points per 100 possessions` };
+    const c = bxC(k); return { k, t:c ? c.h : k.slice(2), v:1, adv:1, path:G, dec:c && c.dec, sg:c && c.sg, low:c && c.low, n:c && c.n, h:c ? att(statTip(c)) : "" }; });
+}
+function advCell(c, r, P) {
+  const x = r[c.k], p0 = P && x != null ? pctOf(P[c.k], x) : null, p = p0 == null ? null : c.low ? 100 - p0 : p0;
+  return `<td class="v" style="background:${c.n ? "" : heat(p)}"><span class="x">${fmtB(c, x)}</span><span class="p">${p == null ? "" : Math.min(100, Math.round(p)) + "%"}</span></td>`;
+}
+
+// ---- typing in the sheet
+// percentile limits: the same number as the small one in the table's cell
+function pctPass(k, x, lo, hi) { const c = k.startsWith("b_") ? bxC(k) : null, p0 = pctOf((S.P || {})[k], x); if (p0 == null) return false;
+  const p = Math.min(100, Math.round(c && c.low ? 100 - p0 : p0)); return (!lo || p >= +lo) && (!hi || p <= +hi); }
+const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+function setF(k, i, v) {             // a number in a row filters the board and shows the stat as a column; emptying the row takes both away
+  const f = S.filt[k] || (S.filt[k] = ["", "", "", ""]); f[i] = v === "" || v == null ? "" : String(v);
+  if (f.every(x => !x)) { delete S.filt[k]; if (!BX.pin.has(k)) { S.adv = S.adv.filter(x => x !== k); if (CTX[k]) S.open[k] = false; } } else if (CTX[k]) ctxOn(k); else if (!BIO[k] && !S.adv.includes(k) && S.adv.length < 20) S.adv.push(k);
+}
+function ctxOn(k) { S.open[k] = true; if (!S.help) loadHelp().then(render); }
+const shown = k => CTX[k] ? S.open[k] : k === "age" || k === "e" || k === "p" || S.adv.includes(k) || (!!S.vcK && S.vcK.has(k));
+function sortCol(k) {                // a stat's name: sort the board by it (it becomes a column); again = the other way; a third time = off
+  const c = k.startsWith("b_") ? bxC(k) : null, d0 = (c && c.low) || k === "age" ? 1 : -1;
+  if (S.sort === k && S.dir !== d0) { S.sort = "net"; S.dir = -1; if (!S.filt[k] && BX.pin.has(k)) { BX.pin.delete(k); S.adv = S.adv.filter(x => x !== k); if (CTX[k]) S.open[k] = false; } }
+  else { S.dir = S.sort === k ? -S.dir : d0; S.sort = k; if (!shown(k)) { BX.pin.add(k); if (CTX[k]) ctxOn(k); else if (S.adv.length < 20) S.adv.push(k); } }
+  track({ kind:"filter_sort", col:k, name:colN(k), dir:S.sort === k ? (S.dir < 0 ? "high" : "low") : "off", tab:BX.find ? "Find" : BX.tab }); render(); }
+function clearAll() { track({ kind:"filter_clear", n:Object.keys(S.filt).length }); S.filt = {}; S.adv = []; BX.pin.clear(); S.open.th = S.open.op = false; if (!["net", "o", "d"].includes(S.sort)) { S.sort = "net"; S.dir = -1; } drawBox(); render(); }
+function inputV(k, t, i) { t = t.trim().replace("\u2212", "-").replace(/,/g, ""); if (t === "") return ""; if (i >= 2) { t = t.replace(/\s*%$/, ""); return /^\d{1,3}$/.test(t) && +t <= 100 ? t : null; }
+  if (k === "ht") { const h = inch(t); return isNaN(+h) || h < 60 || h > 95 ? null : h; } return isNaN(+t) ? null : t; }
+
+// ---- drawing
+const lastS = () => S.range[S.range.length - 1];
+function rowH(k) {
+  const c = k.startsWith("b_") ? bxC(k) : null; if (k.startsWith("b_") && !c) return ""; const f = S.filt[k] || ["", "", "", ""], v = x => k === "ht" ? feet(x) : x, late = c && c.from > lastS() ? c.from : "";
+  const nm = k === "net" ? VN() : colN(k), sub = c && !c.name.toLowerCase().startsWith(c.h.toLowerCase().replace("%", "").trim()) && c.name.length < 34 ? c.name : "", tip = c ? statTip(c) : BIO[k] ? BIOT[k] || BIO[k] : CTX[k] ? (k === "th" ? TH_COL.h : OP_COL.h) : `${VN()}${HPN[k] ? ": " + HPN[k] : ""}, points per 100 possessions`;
+  const box = i => `<td><input data-i="${i}" inputmode="${k === "ht" ? "text" : "decimal"}" value="${i < 2 ? v(f[i]) : f[i] || ""}" aria-label="${att(nm)}, ${i < 2 ? "" : "percentile "}${i % 2 ? "maximum" : "minimum"}"></td>`;
+  return `<tr data-k="${k}"><th title="${att(tip + "\nClick to sort by it.")}"><div>${k === "ht" || k === "g" ? nm : `<button tabindex="-1">${pzEsc(nm)}</button>`}${sub ? ` <i>${pzEsc(sub)}</i>` : ""}</div></th>${late ? `<td colspan="4" class="late">from ${late}</td>` : box(0) + box(1) + (BIO[k] ? '<td class="x"></td><td class="x"></td>' : box(2) + box(3))}</tr>`;
+}
+function drawBox() {
+  if (!$("fbox").classList.contains("open")) return; const ae = document.activeElement, hold = ae && ae.closest("#fsheet tr[data-k]") && ae.tagName === "INPUT" ? { k:ae.closest("tr").dataset.k, i:ae.dataset.i, v:ae.value, a:ae.selectionStart } : null; const q = BX.find.toLowerCase(), by = {}; let G;
+  if (BX.idx) for (const c of BX.idx.cols) (by[c.fam] || (by[c.fam] = [])).push("b_" + c.k); const FT = BX.idx ? Object.fromEntries(BX.idx.fams.map(f => [f.k, f.t])) : {};
+  const keys = t => t[0] === "Main" ? MAIN.flatMap(g => g[1]) : t[0] === "PHAPM" ? [...HPK, ...ZNK].map(x => x[0]) : t.slice(1).flatMap(f => by[f] || []);
+  BX.keys = Object.fromEntries(TABS.map(t => [t[0], keys(t)]));
+  $("ftabs").innerHTML = TABS.map(t => { const n = keys(t).filter(k => S.filt[k]).length; return `<button data-t="${t[0]}" class="${!q && BX.tab === t[0] ? "on" : ""}">${t[0] === "PHAPM" ? VN() : t[0]}${n ? ` (${n})` : ""}</button>`; }).join("");
+  if (q) { const hit = [...Object.keys(BIO), ...Object.keys(CTX), ...[...HPK, ...ZNK].map(x => x[0]), ...(BX.idx ? BX.idx.cols.map(c => "b_" + c.k) : [])].filter(k => (colN(k) + " " + (k.startsWith("b_") ? bxC(k).name : "")).toLowerCase().includes(q)).slice(0, 72); G = [["Found", hit]]; }
+  else { const t = TABS.find(x => x[0] === BX.tab); G = t[0] === "Main" ? MAIN.map(([n, k]) => [n === "@" ? VN() : n, k]) : t[0] === "PHAPM" ? [["Total", ["net", "o", "d"]], ["Shot Value", ["sv", "sel", "selo", "seld", "conv", "convo", "convd"]], ["Possession Value", ["pv", "gen", "oreb", "dtov", "ret", "otov", "dreb"]], ["Selection by zone", ZNK.slice(0, 8).map(x => x[0])], ["Conversion by zone", ZNK.slice(8).map(x => x[0])]] : t.slice(1).map(f => [FT[f] || f, by[f] || []]); }
+  const CUT = 15, parts = G.flatMap(([n, k]) => { const o = []; for (let i = 0; i < k.length; i += CUT) o.push([i ? "" : n, k.slice(i, i + CUT)]); return o; });   // long families continue in the next column
+  $("fsheet").innerHTML = parts.map(([n, k]) => k.length ? `<table><colgroup><col><col class="n" span="4"></colgroup><thead><tr><th rowspan="2">${n}</th><td colspan="2">Raw</td><td colspan="2">Percentile</td></tr><tr><td>Min</td><td>Max</td><td>Min</td><td>Max</td></tr></thead><tbody>${k.map(rowH).join("")}</tbody></table>` : "").join("") || `<div class="none">${BX.idx ? "No stat with that name." : "Loading\u2026"}</div>`;
+  if (q && !G[0][1].length) { $("fsheet").innerHTML = '<div class="none">No stat with that name.</div>'; clearTimeout(BX.nh); BX.nh = setTimeout(() => track({ kind:"filter_nohit" }), 1500); } else clearTimeout(BX.nh);
+  $("ftabs").querySelectorAll("button").forEach(b => b.onclick = () => { BX.tab = b.dataset.t; BX.find = $("ffind").value = ""; drawBox(); });
+  const inp = [...$("fsheet").querySelectorAll("input")];
+  $("fsheet").querySelectorAll("tr[data-k]").forEach(tr => { const k = tr.dataset.k, b = tr.querySelector("button"); if (b) b.onclick = () => sortCol(k);
+    tr.querySelectorAll("input").forEach(x => { x.oninput = () => { const v = inputV(k, x.value, +x.dataset.i); x.classList.toggle("bad", v === null); if (v === null) return; setF(k, +x.dataset.i, v); trackSet(k); render(); };
+      x.onfocus = () => x.select();
+      x.onkeydown = e => { const d = e.key === "Enter" || e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault(); const L = inp.filter(y => y.dataset.i === x.dataset.i && !y.disabled), n = L[L.indexOf(x) + d]; if (n) n.focus(); }; }); });
+  if (hold) { const x = $("fsheet").querySelector(`tr[data-k="${hold.k}"] input[data-i="${hold.i}"]`); if (x) { x.focus(); x.value = hold.v; try { x.setSelectionRange(hold.a, hold.a); } catch (e) {} } }   // a redraw never takes the cursor away
+  markBox();
+}
+function markBox() { if (BX.keys) $("ftabs").querySelectorAll("button").forEach(b => { const t = b.dataset.t, n = (BX.keys[t] || []).filter(k => S.filt[k]).length; b.textContent = (t === "PHAPM" ? VN() : t) + (n ? ` (${n})` : ""); });
+  $("fsheet").querySelectorAll("tr[data-k]").forEach(tr => { const k = tr.dataset.k; tr.classList.toggle("set", !!S.filt[k]); tr.classList.toggle("sd", S.sort === k && S.dir < 0); tr.classList.toggle("sa", S.sort === k && S.dir > 0); }); }
+const track = p => { try { if (window.hapmTrack) window.hapmTrack("hapm_action", p); } catch (e) {} };   // usage counts (site.js): which stats and numbers, never the words typed in Find
+function trackSet(k) { const T = BX.tm || (BX.tm = {}); if (T[k]) clearTimeout(T[k].t); const go = () => { delete T[k]; const f = S.filt[k]; track({ kind:"filter", col:k, name:colN(k), min:f && f[0] || undefined, max:f && f[1] || undefined, pmin:f && f[2] || undefined, pmax:f && f[3] || undefined, cleared:!f || undefined, tab:BX.find ? "Find" : BX.tab, n:Object.keys(S.filt).length, left:BX.left }); }; T[k] = { go, t:setTimeout(go, 1500) }; }
+const trackFlush = () => { for (const x of Object.values(BX.tm || {})) { clearTimeout(x.t); x.go(); } };
+function openBox(on) { const was = $("fbox").classList.contains("open"); if (on) document.querySelectorAll(".mnu[open]").forEach(d => { d.open = false; });
+  if (on !== was) { if (on) { BX.t0 = Date.now(); track({ kind:"filters_open", n:Object.keys(S.filt).length }); } else { trackFlush(); track({ kind:"filters_close", secs:Math.round((Date.now() - BX.t0) / 1000), n:Object.keys(S.filt).length, stats:Object.keys(S.filt).join(" "), cols:S.adv.length, left:BX.left }); } }
+  $("fbox").classList.toggle("open", on); $("fbtn").setAttribute("aria-expanded", on); $("fbtn").classList.toggle("on", on);
+  if (on) { const b = $("fbtn").closest(".bar"); $("fbox").style.top = b.offsetTop + b.offsetHeight - 1 + "px"; drawBox(); bxIdx().then(drawBox); } }
+function afterRender(pool, show, vc) { // the count, the button, the list of active filters over the table, medians of the rating's own parts
+  S.vcK = new Set(vc.map(c => c.k));
+  const n = Object.keys(S.filt).length, un = isEA() ? "player seasons" : "players"; $("fbt").textContent = n ? `Filters (${n})` : "Filters"; BX.left = show.length; $("mmore").classList.toggle("on", S.unit === "mw" || S.rcw !== 7);
+  $("fcount").innerHTML = `<b>${show.length.toLocaleString()}</b> of ${pool.length.toLocaleString()} ${un}`; $("eachl").style.display = S.range.length > 1 ? "" : "none";
+  $("acts").innerHTML = Object.entries(S.filt).map(([k, [a, b, c, d]]) => `<button data-k="${k}" title="Clear this filter">${pzEsc(colN(k))} ${[a !== "" && b !== "" ? `${fmtK(k, a)} to ${fmtK(k, b)}` : a !== "" ? `\u2265 ${fmtK(k, a)}` : b !== "" ? `\u2264 ${fmtK(k, b)}` : "", c && d ? `${ord(+c)} to ${ord(+d)} percentile` : c ? `${ord(+c)} percentile or higher` : d ? `${ord(+d)} percentile or lower` : ""].filter(Boolean).join(", ")} <span>\u00d7</span></button>`).join("") + (n > 1 ? '<button class="all" data-k="*">Clear all</button>' : "");
+  $("acts").querySelectorAll("button").forEach(b => b.onclick = () => { const k = b.dataset.k; if (k === "*") return clearAll(); delete S.filt[k]; if (!BX.pin.has(k)) S.adv = S.adv.filter(x => x !== k); drawBox(); render(); });
+  markBox();
+}
+function boxInit(H) {
+  const ok = k => /^[a-z0-9_]{1,24}$/i.test(k); if (H.adv) for (const k of H.adv.split(",")) if (ok(k) && !S.adv.includes(k) && S.adv.length < 20) { S.adv.push(k); if (!S.filt[k]) BX.pin.add(k); }
+  for (const k of Object.keys(S.filt)) if (CTX[k]) S.open[k] = true; else if (!BIO[k] && (isHP(k) || k.startsWith("b_")) && !S.adv.includes(k)) S.adv.push(k);
+  if (H.each === "1") S.each = true; if (H.sort && ok(H.sort)) { S.sort = H.sort; S.dir = H.dir === "1" ? 1 : -1; } setSeg("each", "v", S.each ? "1" : "0");
+  [...$("each").children].forEach(b => b.onclick = () => { S.each = b.dataset.v === "1"; setSeg("each", "v", b.dataset.v); render(); });
+  $("fbtn").onclick = () => openBox(!$("fbox").classList.contains("open")); $("fdone").onclick = () => openBox(false); $("fclr").onclick = clearAll;
+  $("ffind").oninput = () => { BX.find = $("ffind").value.trim(); drawBox(); }; $("ffind").onkeydown = e => { if (e.key === "Enter") { const x = $("fsheet").querySelector("input:not(:disabled)"); if (x) x.focus(); } };
+  document.querySelectorAll(".mnu").forEach(d => d.addEventListener("toggle", () => { if (d.open) { openBox(false); document.querySelectorAll(".mnu[open]").forEach(o => { if (o !== d) o.open = false; }); } }));
+  window.addEventListener("pagehide", trackFlush); window.hapmFilters = () => Object.keys(S.filt).length;
+  if (Object.keys(S.filt).length || S.adv.length) { const go = () => setTimeout(() => track({ kind:"filters_link", n:Object.keys(S.filt).length, stats:Object.keys(S.filt).join(" "), cols:S.adv.length }), 500); document.readyState === "complete" ? go() : window.addEventListener("load", go); }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { openBox(false); document.querySelectorAll(".mnu[open]").forEach(d => { d.open = false; }); } });
+  document.addEventListener("pointerdown", e => { document.querySelectorAll(".mnu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); if ($("fbox").classList.contains("open") && !e.target.closest("#fbox, .bar, .lay thead, #acts")) openBox(false); });
+}
+
+// ---------------------------------------------------------------- With / without (2027-01-01): a third view of the board. The roster takes the left side, the sheet takes the
+// place of the main table; risers, fallers and the running chart are not shown. Engine: ww.js
+const W = { all: [null], i: 0, c: [], on: [], off: [], mp: 0, luck: true, cnt: "tog", hide: new Set(), sort: null, cols: null, side: "n", det: "s", pts: false, gh: new Set(), df: null, D: [], by: false, st: "par", up: true, key: "", run: 0, tm: "", R: null, K: {} };
+// [key, header, hover, decimals, which way is good (0 = style, no color), spread for the color, sign]
+const WG = [["net", "Net rating", [["net", "Net", "The team's net rating in these minutes", 1, 1, 9, 1], ["ro", "Off", "Points scored per 100 possessions, against the league average", 1, 1, 6, 1], ["rd", "Def", "Points allowed per 100 possessions, against the league average (+ = fewer)", 1, 1, 6, 1]]],
+  ["par", "Par \u00b1", [["par", "Par \u00b1", "What the players who are on did together, above what was expected with a neutral player in each of their spots, per 100 possessions", 1, 1, 11, 1], ["po", "Off", "The offense half of Par \u00b1", 1, 1, 7, 1], ["pd", "Def", "The defense half of Par \u00b1", 1, 1, 7, 1]]],
+  ["own", "Own Par \u00b1", []],
+  ["mix", "Team shot mix", [["o_rimf", "Rim", "Share of the team's shots at the rim (4 feet or closer)", 1, 0], ["o_midf", "Mid", "Share of the team's shots from mid-range (other twos)", 1, 0], ["o_thrf", "3", "Share of the team's shots from three", 1, 0]]],
+  ["omix", "Opp shot mix", [["d_rimf", "Rim", "Share of the opponents' shots at the rim", 1, 0], ["d_midf", "Mid", "Share of the opponents' shots from mid-range", 1, 0], ["d_thrf", "3", "Share of the opponents' shots from three", 1, 0]]],
+  ["mk", "Team shooting", [["o_ts", "TS%", "The team's true shooting, threes and free throws included", 1, 1, 2.5], ["o_rimp", "Rim", "FG% at the rim", 1, 1, 4], ["o_midp", "Mid", "FG% from mid-range", 1, 1, 3.5], ["o_thrp", "3", "3P%", 1, 1, 3], ["o_fta", "FTA", "Free throw attempts per 100 possessions", 1, 1, 4]]],
+  ["omk", "Opp shooting", [["d_ts", "TS%", "Opponents' true shooting", 1, -1, 2.5], ["d_rimp", "Rim", "Opponents' FG% at the rim", 1, -1, 4], ["d_midp", "Mid", "Opponents' FG% from mid-range", 1, -1, 3.5], ["d_thrp", "3", "Opponents' 3P%", 1, -1, 3], ["d_fta", "FTA", "Opponents' free throw attempts per 100 possessions", 1, -1, 4]]],
+  ["pos", "Possessions", [["o_tov", "O-TOV%", "The team's turnovers per 100 possessions", 1, -1, 1.8], ["d_tov", "D-TOV%", "Turnovers the team forces per 100 opponent possessions", 1, 1, 1.8], ["o_orb", "OREB%", "Share of the team's misses it rebounds", 1, 1, 3.5], ["o_drb", "DREB%", "Share of the opponents' misses the team rebounds", 1, 1, 3.5]]]];
+// Points: where the net rating comes from. Every column is points per 100 above the league average, + helps this team, and they add up to Net (or to its Off / Def half)
+const WP = (k, t, h) => [k, t, h + ", in points per 100 possessions above the league average. + helps this team.", 1, 1, 3, 1], WZ = [["rim", "Rim"], ["mid", "Mid"], ["thr", "3"], ["ft", "FT"]];
+const WPTS = { n: [["xs", "Shot mix", [WP("os", "Team", "What the team's shot locations and trips to the line are worth with league-average shooting"), WP("ds", "Opp", "What the opponents' shot locations and trips to the line are worth with league-average shooting")]], ["xm", "Shooting", [WP("om", "Team", "The team's shooting against the league average from the same spots"), WP("dm", "Opp", "The opponents' shooting against the league average from the same spots")]], ["xt", "Turnovers", [WP("ot", "Team", "The team's turnovers"), WP("dt", "Opp", "Turnovers forced")]], ["xr", "Rebounds", [WP("or", "Off", "Rebounding the team's own misses above the league rate"), WP("dr", "Def", "Rebounding the opponents' misses above the league rate")]]],
+  o: [["xos", "Team shot mix", WZ.map(z => WP("os_" + z[0], z[1], "How often the team shoots from here, at league-average accuracy"))], ["xom", "Team shooting", WZ.map(z => WP("om_" + z[0], z[1], "The team's accuracy from here against the league"))], ["xot", "Possessions", [WP("ot", "TOV", "The team's turnovers"), WP("or", "OREB", "Rebounding the team's own misses above the league rate")]]],
+  d: [["xds", "Opp shot mix", WZ.map(z => WP("ds_" + z[0], z[1], "How often the opponents shoot from here, at league-average accuracy"))], ["xdm", "Opp shooting", WZ.map(z => WP("dm_" + z[0], z[1], "The opponents' accuracy from here against the league"))], ["xdt", "Possessions", [WP("dt", "TOV", "Turnovers forced"), WP("dr", "DREB", "Rebounding the opponents' misses above the league rate")]]] };
+// what each side shows: [summary, what Parts adds]. Each player's own Par is added by hand (Columns). aWOWY is hidden until it matches LUMA's (2027-01-02; the group is in awowy_group.txt); and carried along when the side changes
+const WSIDE = { n: [["net", "par"], ["o_rimf", "o_midf", "o_thrf", "d_rimf", "d_midf", "d_thrf", "o_tov", "d_tov", "o_orb", "o_drb", "o_rimp", "o_midp", "o_thrp", "d_rimp", "d_midp", "d_thrp"]], o: [["ro", "po"], ["o_rimf", "o_midf", "o_thrf", "o_tov", "o_orb", "o_ts", "o_rimp", "o_midp", "o_thrp", "o_fta"]], d: [["rd", "pd"], ["d_rimf", "d_midf", "d_thrf", "d_tov", "o_drb", "d_ts", "d_rimp", "d_midp", "d_thrp", "d_fta"]] };
+const WAW = { n: "aw", o: "ao", d: "ad" }, WX = ["own", "ownod"], wset = (s, d) => d === "p" ? [WSIDE[s][0][1], ...WSIDE[s][1]] : WSIDE[s][0], wcore = () => [...W.cols].filter(k => !WX.includes(k)).sort().join();
+const wmatch = () => { for (const s in WSIDE) for (const d of ["s", "p"]) if (wset(s, d).slice().sort().join() === wcore()) return [s, d]; return null; };
+function wGo(s, d) { const a = ["aw", "ao", "ad"].some(k => W.cols.has(k)), o = ["own", "ownod"].filter(k => W.cols.has(k)); W.side = s; W.det = d; W.pts = d === "v"; W.cols = new Set([...wset(s, d), ...(a ? [WAW[s]] : []), ...o]); }
+function wSeg() { const m = wmatch(); if (m) [W.side, W.det] = W.pts && m[1] === "s" ? [m[0], "v"] : m; for (const [id, k] of [["wside", "side"], ["wdet", "det"]]) $(id).querySelectorAll("button").forEach(b => { const y = !!m && b.dataset.v === W[k]; b.classList.toggle("on", y); b.setAttribute("aria-pressed", y); }); $("wcm").querySelectorAll("[data-c]").forEach(x => x.checked = W.cols.has(x.dataset.c)); }
+W.cols = new Set(wset("n", "s"));
+const wsg = (x, d = 1) => { const v = Math.abs(x).toFixed(d); return (+v === 0 ? "" : x > 0 ? "+" : "\u2212") + v; }, wnm = p => (S.OM && S.OM[p] || W.names && W.names[p] || [String(p)])[0];
+const wlast = p => { const w = wnm(p).split(" "), t = w[w.length - 1]; return w.length < 2 ? w[0] : /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(t) && w.length > 2 ? w.slice(1).join(" ") : w.slice(1).join(" "); };
+const wteam = () => WWE.fr($("team").value || W.tm || "");
+function wHash(st) { if (S.view !== "w") return st; Object.assign(st, { wc: W.c.join("."), won: W.on.join("."), woff: W.off.join("."), wmin: W.mp || "", wl: W.luck ? "" : "0", wn: W.cnt === "tog" ? "" : W.cnt, ws: wmatch() && W.side !== "n" ? W.side : "", wd: W.pts ? "v" : wmatch() && W.det === "s" ? "s" : "", wh: [...W.gh].join("."), wx: wmatch() ? WX.filter(k => W.cols.has(k)).join(".") : "", wcol: wmatch() ? "" : [...W.cols].join("."), wdf: W.df ? W.df.join("-") : "", wby: W.by ? "1" : "", wst: W.by && W.st !== "par" ? W.st : "", team: $("team").value || W.tm, wsh: W.all.filter(Boolean).map(o => [o.T, o.a, o.b, o.c.join("."), o.on.join("."), o.off.join("."), o.df ? o.df.join("-") : ""].join("_")).join("*"), wi: W.all.length > 1 && W.i ? W.i : "" }); return st; }
+// several sheets: W holds the one being edited (slot W.i of W.all is null), the others are kept as setups
+const wSnap = () => ({ T: W.tm, a: $("from").value, b: $("to").value, c: W.c, on: W.on, off: W.off, df: W.df, hide: new Set(W.hide), D: W.D, R: W.R, cnt: W.cnt, key: W.key });
+function wOpen(i) { const o = W.all[i]; if (!o) return; W.all[i] = null; W.i = i; W.tm = o.T; for (const k of ["c", "on", "off", "df"]) W[k] = o[k]; W.hide = o.hide || new Set(); W.D = o.D || []; W.R = o.R && o.cnt === W.cnt ? o.R : null; W.key = ""; W.keep = true; $("team").value = o.T; $("from").value = o.a; $("to").value = o.b; load(true); }
+function wEdit(i) { if (i === W.i) return; W.all[W.i] = wSnap(); wOpen(i); }
+function wAdd() { if (W.all.length >= 6) return; W.all[W.i] = wSnap(); W.all.push(null); W.i = W.all.length - 1; W.c = []; W.on = []; W.off = []; W.df = null; W.hide = new Set(); W.R = null; render(); }
+function wDel(i) { if (W.all.length < 2) return; if (i !== W.i) { W.all.splice(i, 1); if (i < W.i) W.i--; render(); return; } W.all.splice(i, 1); W.i = -1; wOpen(Math.min(i, W.all.length - 1)); }
+
+function wInit(H) {
+  const ids = x => (x || "").split(".").map(Number).filter(n => n > 0).slice(0, 5); W.c = ids(H.wc); W.on = ids(H.won); W.off = ids(H.woff); if (+H.wmin > 0) W.mp = +H.wmin; if (H.wl === "0") W.luck = false; if (["gm", "all"].includes(H.wn)) W.cnt = H.wn;
+  wGo(WSIDE[H.ws] ? H.ws : "n", ["s", "v"].includes(H.wd) ? H.wd : "p"); W.gh = new Set((H.wh || "").split(".").filter(Boolean)); if (H.wx) H.wx.split(".").filter(k => WX.includes(k)).forEach(k => W.cols.add(k)); if (H.wcol) W.cols = new Set(H.wcol.split(".").filter(k => k === "own" || k === "ownod" || WG.some(g => g[2].some(c => c[0] === k))));
+  if (/^\d+-\d+$/.test(H.wdf || "")) W.df = H.wdf.split("-").map(Number); $("wside").onclick = e => { const b = e.target.closest("button"); if (b) { wGo(b.dataset.v, W.det); render(); } }; $("wdet").onclick = e => { const b = e.target.closest("button"); if (b) { W.gh.clear(); wGo(W.side, b.dataset.v); render(); } }; if (S.view === "w") W.prev = "";
+  const sn = s => /^\d{4}-\d\d$/.test(s), L0 = (H.wsh || "").split("*").map(x => x.split("_")).filter(x => x.length >= 6 && /^[A-Z]{3}$/.test(x[0]) && sn(x[1]) && sn(x[2])).slice(0, 5).map(x => ({ T: x[0], a: x[1], b: x[2], c: ids(x[3]).slice(0, 4), on: ids(x[4]), off: ids(x[5]), df: /^\d+-\d+$/.test(x[6] || "") ? x[6].split("-").map(Number) : null }));
+  W.i = Math.min(Math.max(0, +H.wi || 0), L0.length); W.all = L0; W.all.splice(W.i, 0, null); if (L0.length > 1 || H.wc === undefined && H.wsh) W.keep = true;
+  $("wadd").onclick = wAdd; for (const k of ["wsA", "wsB"]) $(k).onclick = e => { const b = e.target.closest(".wsh"); if (!b || e.target.closest("a")) return; e.target.closest(".wsx") ? wDel(+b.dataset.i) : wEdit(+b.dataset.i); };
+  W.by = H.wby === "1"; if (WSTAT().some(g => g[1].some(c => c[0] === H.wst)) || /^ow[nod][0-3]$/.test(H.wst || "")) W.st = H.wst;
+  $("wby").onclick = () => { W.by = !W.by; const o = [...$("from").options].map(x => x.value), i = o.indexOf($("to").value); if (W.by && $("from").value === $("to").value) { $("from").value = o[Math.min(o.length - 1, i + 4)]; load(true); } else render(); };
+  $("wst").onchange = e => { W.st = e.target.value; render(); };
+  $("wmp").value = W.mp || ""; $("wlk").checked = W.luck; $("wcnt").value = W.cnt;
+  $("wmp").oninput = e => { W.mp = Math.max(0, +e.target.value || 0); render(); }; $("wlk").onchange = e => { W.luck = e.target.checked; render(); }; $("wcnt").onchange = e => { W.cnt = e.target.value; W.R = null; render(); };
+  $("wcm").innerHTML = WG.map(([g, t, L]) => `<div><b>${t}</b>${g === "own" ? '<label title="Overall shows each player\'s total, Offense and Defense show that half"><input type="checkbox" data-c="own"> Each player</label><label title="The offense and defense halves of each player\'s own Par \u00b1"><input type="checkbox" data-c="ownod"> Split into Off and Def</label>' : L.map(c => `<label title="${c[2]}"><input type="checkbox" data-c="${c[0]}"> ${c[1]}</label>`).join("")}</div>`).join("") + '<div class="wcb"><button id="wall">All</button><button id="wdef">Default</button></div>';
+  $("wcm").onchange = e => { const k = e.target.dataset.c; if (k) { e.target.checked ? W.cols.add(k) : W.cols.delete(k); render(); } }; $("wall").onclick = () => { W.cols = new Set(["own", ...WG.flatMap(g => g[2].map(c => c[0]))]); render(); }; $("wdef").onclick = () => { W.cols = new Set(wset(W.side, W.det)); render(); };
+}
+function wPick(p, k) { const had = W[k].includes(p); for (const x of ["c", "on", "off"]) W[x] = W[x].filter(v => v !== p); if (!had) { W[k].push(p); if (W.c.length > 4) W.c.shift(); } W.df = null; W.hide.clear(); W.R = null; render(); }
+async function wRender(rows) {
+  const me = ++W.run, lay = $("lay"); $("pzstrip").innerHTML = ""; $("pzR").innerHTML = ""; lay.className = "lay wwl"; lay.style.cssText = ""; $("pzL").style.marginTop = ""; $("more").style.display = "none"; $("acts").innerHTML = ""; $("main").classList.add("wws");
+  document.body.classList.toggle("wby", W.by); $("wby").classList.toggle("on", W.by); $("wby").setAttribute("aria-pressed", W.by); wSeg(); if (!window.WWE) { $("rows").innerHTML = ""; return; }
+  if (!$("team").value && !W.tm) { const top = rows.filter(r => r.net != null).sort((a, b) => b.net - a.net)[0]; W.tm = top ? top.t.split("/")[0] : "DEN"; } const T = wteam(); W.tm = T; if ([...$("team").options].some(o => o.value === T)) $("team").value = T;
+  const key = T + S.range.join(); if (W.key !== key) { const swap = W.key && W.key.slice(0, 3) !== T; $("th").innerHTML = ""; $("rows").innerHTML = '<tr><td class="wmsg">Loading the stints</td></tr>'; $("ttl").textContent = ""; $("status").textContent = ""; if (!W.names) { await WWE.init(); W.names = await fetch(`${ROOT}data/slugs.json`).then(x => x.ok ? x.json() : {}).catch(() => ({})); }
+    const D = (await Promise.all(S.range.map(s => WWE.season(s, T)))).filter(Boolean); if (me !== W.run) return; await WWE.kappa(D); if (me !== W.run) return; W.D = D; W.key = key; W.R = null; W.hide.clear(); W.ros = [...WWE.roster(D)].filter(r => wnm(r[0]) !== String(r[0])).sort((a, b) => b[1] - a[1]); if (swap && !W.keep) { W.df = null; W.c = []; W.on = []; W.off = []; } W.keep = false;
+    const has = new Set(W.ros.map(r => r[0])); for (const k of ["c", "on", "off"]) W[k] = W[k].filter(p => has.has(p)); if (W.all.length < 2 && !W.c.length && !W.on.length && !W.off.length) W.c = W.ros.slice(0, 2).map(r => r[0]); }
+  const rt = new Map(rows.map(r => [r.i, r])), q = fold($("q").value.trim().toLowerCase());
+  $("pzL").innerHTML = `<table class="wro"><thead><tr><th class="c l">Player</th><th class="c" title="${VL(S.variant)}">${VN()}</th><th class="c">Poss</th><th class="c" title="Combo: a column in the sheet, split into on and off. On or Off: held for every row." colspan="3">In the sheet</th></tr></thead><tbody>${W.ros.filter(r => !q || fold(wnm(r[0]).toLowerCase()).includes(q)).map(([p, n]) => { const r = rt.get(p), v = r && r.net, pc = v == null || !S.P.net ? null : pctOf(S.P.net, v); return `<tr><td class="l n">${wlink(p, wnm(p))}</td><td class="rt"${pc == null ? "" : ` style="background:${heat(pc)}"`}>${v == null ? "" : wsg(v)}</td><td class="ps">${Math.round(n).toLocaleString()}</td>${[["c", "Combo"], ["on", "On"], ["off", "Off"]].map(([k, l]) => `<td class="wb${W[k].includes(p) ? " on" : ""}"><button data-p="${p}" data-k="${k}" aria-pressed="${W[k].includes(p)}">${l}</button></td>`).join("")}</tr>`; }).join("")}</tbody></table>`;
+  $("pzL").onclick = e => { const b = e.target.closest("[data-k]"); if (b) wPick(+b.dataset.p, b.dataset.k); };
+  const ksOf = async L => Object.fromEntries(await Promise.all(L.map(async p => [p, await WWE.kOf(p)])));
+  const Ks = await ksOf(W.c); if (me !== W.run) return; if (!W.R) W.R = WWE.combos(W.D, W.c, W.on, W.off, W.cnt);
+  const many = W.all.length > 1, tail = () => { $("main").classList.toggle("wsa", many); $("wadd").style.display = W.all.length < 6 ? "" : "none"; if (many) { const x = document.createElement("button"); x.className = "wsx"; x.textContent = "\u00d7"; x.title = "Remove this sheet"; x.onclick = () => wDel(W.i); $("ttl").append(x); } };
+  wPaint(T, Ks); tail(); if (!many) { $("wsA").innerHTML = $("wsB").innerHTML = ""; return; }
+  const ss = S.meta.seasons.map(x => x.season);
+  for (const o of W.all) if (o) {              // the other sheets: stints, sums, then painted with the same code and copied
+    const r = ss.slice(ss.indexOf(o.a), ss.indexOf(o.b) + 1); o.r = r; if (!o.D || !o.D.length) { o.D = (await Promise.all(r.map(x => WWE.season(x, o.T)))).filter(Boolean); await WWE.kappa(o.D); o.R = null; } if (me !== W.run) return;
+    if (!o.R || o.cnt !== W.cnt) { o.R = WWE.combos(o.D, o.c, o.on, o.off, W.cnt); o.cnt = W.cnt; } o.key = o.T + r.join(); o.Ks = await ksOf(o.c); if (me !== W.run) return; }
+  const keep = { c: W.c, on: W.on, off: W.off, df: W.df, hide: W.hide, D: W.D, R: W.R }, rg = S.range, html = W.all.map((o, i) => { if (!o) return ""; Object.assign(W, { c: o.c, on: o.on, off: o.off, df: o.df, hide: o.hide || new Set(), D: o.D, R: o.R }); S.range = o.r; wPaint(o.T, o.Ks, true);
+    const t = $("main").cloneNode(true); t.removeAttribute("id"); t.classList.remove("wsa"); t.classList.add("mainc"); t.querySelectorAll("[id]").forEach(x => { if (x.id === "rows") x.className = "rowsc"; x.removeAttribute("id"); }); t.querySelectorAll(".gx, .wx button").forEach(x => x.remove()); t.querySelectorAll("select").forEach(x => { const q = document.createElement("span"); q.textContent = x.selectedOptions[0] ? x.selectedOptions[0].text : ""; x.replaceWith(q); });
+    return `<div class="wsh" data-i="${i}" title="Click to edit this sheet"><h2 class="ttl">${esc2($("ttl").textContent)}<button class="wsx" title="Remove this sheet">\u00d7</button></h2><div class="status">${esc2($("status").textContent.replace(/ ?show$/, ""))}</div>${t.outerHTML}</div>`; });
+  Object.assign(W, keep); S.range = rg; $("wsA").innerHTML = html.slice(0, W.i).join(""); $("wsB").innerHTML = html.slice(W.i + 1).join(""); wPaint(T, Ks); tail();
+}
+// each player's own Par: the total on Overall, his half on Offense / Defense, or both halves
+function wown(C) { const one = W.cols.has("own"), two = W.cols.has("ownod"), L = []; if (C.length) C.forEach((p, i) => { const a = (k, t, w, sd) => L.push([k + i, t, `${wnm(p)}'s own Par \u00b1${w} in these minutes`, 1, 1, sd, 1]), n = wlast(p);
+  if (one && W.side === "n") a("own", n, "", 9); if (two || one && W.side === "o") a("owo", `${n} Off`, ", offense,", 6); if (two || one && W.side === "d") a("owd", `${n} Def`, ", defense,", 6); }); return L; }
+function wPaint(T, Ks, copy) {
+  const C = W.c, rng = S.range.length === 1 ? S.range[0] : `${S.range[0]} to ${S.range[S.range.length - 1]}`, thru = S.BD && !asofMode() && S.range[S.range.length - 1] === (S.meta.current || {}).season ? ` through ${ldate(S.BD.dates[S.I])}` : "", and = L => L.length > 2 ? `${L.slice(0, -1).join(", ")} and ${L[L.length - 1]}` : L.join(" and ");
+  const held0 = [W.on.length && `${and(W.on.map(wnm))} on`, W.off.length && `${and(W.off.map(wnm))} off`].filter(Boolean).join(" and ");
+  $("ttl").textContent = C.length ? `${WWE.NAME[T] || T} with and without ${and(C.map(wnm))}, ${rng}` : `${WWE.NAME[T] || T}${held0 ? ` with ${held0}` : ", whole team"}, ${rng}`;
+  if (W.by) return wSeasons(T, C, Ks, rng, thru, and, copy);
+  const bits = m => C.reduce((a, _, i) => a + (m >> i & 1), 0), ordr = m => -bits(m) * 100 + C.reduce((a, _, i) => a + (m >> i & 1 ? 0 : 1 << (5 - i)), 0) * .01;
+  let L = [...W.R].map(([m, o]) => { const on = C.filter((_, i) => m >> i & 1), x = WWE.sum(o.t, on.length, on.length === 1 ? Ks[on[0]] : null, W.luck); x.m = m; x.own = C.map((p, i) => m >> i & 1 ? WWE.sum(o.p[i], 1, Ks[p], W.luck) : null); C.forEach((p, i) => { const y = x.own[i]; x["own" + i] = y && y.par; x["owo" + i] = y && y.po; x["owd" + i] = y && y.pd; }); return x; }).sort((a, b) => ordr(a.m) - ordr(b.m));
+  const low = L.filter(x => x.poss < W.mp).length; L = L.filter(x => x.poss >= W.mp); const gone = L.filter(x => W.hide.has(x.m)).length, all = L; L = L.filter(x => !W.hide.has(x.m));
+  // a whole team has no Par (nobody is picked): its net rating shows in that place
+  const has = k => C.length ? W.cols.has(k) : ({ net: ["net", "par"], ro: ["ro", "po"], rd: ["rd", "pd"], par: [], po: [], pd: [] }[k] || [k]).some(q => W.cols.has(q));
+  const G0 = WG.map(([g, t, c]) => [g, t, g === "own" ? wown(C) : c.filter(x => has(x[0]))]).concat(W.pts ? WPTS[W.side].map(([g, t, c]) => [g, /^(Turn|Reb)/.test(t) ? t : `Points from ${t.toLowerCase()}`, c]) : []).filter(g => g[2].length), GA = G0.filter(g => W.gh.has(g[0])), G = G0.filter(g => !W.gh.has(g[0])), cols = G.flatMap(g => g[2]);
+  if (W.sort) { const [k, d] = W.sort; if (k === "min" || k === "poss" || cols.some(c => c[0] === k)) L.sort((a, b) => (a[k] == null) - (b[k] == null) || d * (a[k] - b[k])); else W.sort = null; }
+  const hd = (k, t, tip, c) => `<th class="c ${c || ""}${W.sort && W.sort[0] === k ? " on" : ""}" data-s="${k}"${tip ? ` title="${tip}"` : ""}>${t}${W.sort && W.sort[0] === k ? (W.sort[1] < 0 ? " \u25BC" : " \u25B2") : ""}</th>`;
+  $("th").innerHTML = `<tr><th class="g0" colspan="${C.length + 2}">${C.length ? "On the floor" : "Whole team"}</th>${G.map(([g, t, c]) => `<th class="g1" colspan="${c.length}"><button class="gx" data-g="${g}" title="Hide ${g === "net" ? "Net" : t}" aria-label="Hide ${g === "net" ? "Net" : t}">\u00d7</button>${c.length === 1 && (t === c[0][1] || c[0][0] === "net") ? "" : c.length === 1 && t.length > 9 ? t.replace("Opponents'", "Opp") : t}</th>`).join("")}<th class="wx"></th></tr><tr>${C.map(p => `<th class="c wnm" title="${esc2(wnm(p))}">${wlink(p, wlast(p))}</th>`).join("")}${hd("min", "Min", "")}${hd("poss", "Poss", "")}${G.map(([, , c]) => c.map((x, i) => hd(x[0], x[1], x[2], i ? "" : "tp")).join("")).join("")}<th class="wx"></th></tr>`;
+  const td = (x, c, i) => { const [k, , , d, good, sd, sign] = c, v = x[k]; if (v == null || Number.isNaN(v)) return `<td class="v${i ? "" : " tp"}"></td>`;
+    const se = k === "net" ? x.net_se : k === "aw" ? x.aw_se : k === "par" ? x.par_se : k.startsWith("own") ? x.own[+k.slice(3)].par_se : null, lg = x[k + "_lg"], z = good ? good * (v - (lg || 0)) / sd : 0, sub = se != null ? `\u00b1${se.toFixed(1)}` : lg != null ? wsg(v - lg) : "";
+    return `<td class="v${i ? "" : " tp"}${["net", "aw", "par"].includes(k) ? " main" : ""}"${good ? ` style="background:${heat(50 + 50 * Math.max(-1, Math.min(1, z / 2)))}"` : ""}><span class="x">${sign ? wsg(v, d) : v.toFixed(d)}</span>${sub ? `<span class="p">${sub}</span>` : ""}</td>`; };
+  let html = L.map(x => `<tr>${C.map((_, i) => x.m >> i & 1 ? '<td class="won">On</td>' : '<td class="wof">Off</td>').join("")}<td class="ps">${Math.round(x.min).toLocaleString()}</td><td class="ps">${Math.round(x.poss).toLocaleString()}</td>${G.map(([, , c]) => c.map((y, i) => td(x, y, i)).join("")).join("")}<td class="wx"><button data-h="${x.m}" title="Hide this row">\u00d7</button></td></tr>`).join("");
+  const lab = m => { const y = C.filter((_, i) => m >> i & 1).map(wlast); return !y.length ? (C.length === 2 ? "Neither" : "None of them") : y.length === C.length ? (C.length === 2 ? "Both" : "All of them") : y.length === 1 ? `${y[0]} only` : y.join(" + "); };
+  if (all.length > 1) {                        // one row minus another; Par's margin leaves out the noise the two rows share
+    const has = m => all.find(x => x.m === m), full = (1 << C.length) - 1; let [u, v] = W.df || (C.length === 1 ? [1, 0] : [full, 1]); if (!has(u) || !has(v) || u === v) [u, v] = has(full) && has(1) && full !== 1 ? [full, 1] : all.slice(0, 2).map(x => x.m);
+    const a = has(u), b = has(v), pm = WWE.minus(a, b), sel = (m, n) => `<select data-n="${n}" aria-label="${n ? "Row to subtract" : "Row to compare"}">${all.map(x => `<option value="${x.m}"${x.m === m ? " selected" : ""}>${esc2(lab(x.m))}</option>`).join("")}</select>`;
+    html += `<tr class="agg">${C.length === 1 ? '<td class="won">On \u2212 off</td><td></td><td></td>' : `<td class="wdf" colspan="${C.length + 2}"><div>${sel(u, 0)}<i>\u2212</i>${sel(v, 1)}</div></td>`}${G.map(([, , c]) => c.map((y, i) => { const k = y[0], ok = a[k] != null && b[k] != null, e = !ok ? null : k === "par" ? pm && pm.se : ["net", "aw"].includes(k) ? Math.hypot(a[k + "_se"], b[k + "_se"]) : null; return `<td class="v${i ? "" : " tp"}${["net", "aw", "par"].includes(k) ? " main" : ""}">${ok ? `<span class="x">${wsg(a[k] - b[k])}</span>${e ? `<span class="p">\u00b1${e.toFixed(1)}</span>` : ""}` : ""}</td>`; }).join("")).join("")}<td class="wx"></td></tr>`;
+  }
+  $("rows").innerHTML = html || `<tr><td class="wmsg" colspan="${C.length + 3 + cols.length}">${gone ? "Every row is hidden." : low ? "Every row is under the minimum possessions." : "They were never on the team together in these seasons. Set Count to every game to see them anyway."}</td></tr>`;
+  $("th").onclick = e => { if (S.view !== "w") return; const x = e.target.closest("[data-g]"); if (x) { W.gh.add(x.dataset.g); render(); return; } const t = e.target.closest("[data-s]"); if (!t) return; const k = t.dataset.s; W.sort = W.sort && W.sort[0] === k ? (W.sort[1] < 0 ? [k, 1] : null) : [k, -1]; render(); };
+  $("rows").onclick = e => { const b = e.target.closest("[data-h]"); if (b) { W.hide.add(+b.dataset.h); render(); } };
+  $("rows").onchange = e => { const t = e.target.closest(".wdf select"); if (!t) return; const q = [...$("rows").querySelectorAll(".wdf select")].map(x => +x.value); if (q[0] === q[1]) q[+t.dataset.n ? 0 : 1] = all.find(x => x.m !== q[0]).m; W.df = q; render(); };
+  $("main").classList.toggle("many", cols.length > 13);
+  const held = [W.on.length && `${and(W.on.map(wlast))} on`, W.off.length && `${and(W.off.map(wlast))} off`].filter(Boolean).join(", "), ht = GA.map(g => g[0] === "net" ? "Net" : g[1]), hr = [gone && `${gone} row${gone > 1 ? "s" : ""}`, ...ht].filter(Boolean);
+  $("status").innerHTML = [thru && `T${thru.trim().slice(1)}`, C.length && held && `${esc2(held)} in every row`, low && `${low} under ${W.mp.toLocaleString()} possessions`, hr.length && `Hidden: ${hr.join(", ")} <button class="lnk" id="wun">show</button>`, !C.length && !copy && "Pick a team above, or click Combo next to a player to split it"].filter(Boolean).join(". ");
+  if ($("wun")) $("wun").onclick = () => { W.hide.clear(); W.gh.clear(); render(); };
+}
+// every stat By season can show: [group, [[key, name, hover, decimals, good, spread, sign]]]
+const WSTAT = () => { const nm = (t, c) => c[1] === "Off" ? `${t}, offense` : c[1] === "Def" ? `${t}, defense` : ["net", "aw", "par"].includes(c[0]) ? t : /%/.test(c[1]) && t === "Possessions" ? c[1] : `${t}, ${c[1] === "3" ? "threes" : /^(Rim|Mid)$/.test(c[1]) ? c[1].toLowerCase() : c[1]}`, one = (t, L) => L.map(c => [c[0], nm(t, c), ...c.slice(2)]);
+  const g = k => { const x = WG.find(y => y[0] === k); return one(x[1], x[2]); };
+  return [["Ratings", [...g("par"), ...g("net")]], ["Shot mix", [...g("mix"), ...g("omix")]], ["Shooting", [...g("mk"), ...g("omk")]], ["Possessions", g("pos")], ["Points", WPTS.n.flatMap(([, t, L]) => L.map(c => [c[0], t === "Rebounds" ? `Points from ${c[1] === "Off" ? "offensive" : "defensive"} rebounds` : `Points from ${c[1] === "Team" ? "team" : "opponent"} ${t.toLowerCase()}`, ...c.slice(2)]))]]; };
+function wSeasons(T, C, Ks, rng, thru, and, copy) {
+  const bits = m => C.reduce((a, _, i) => a + (m >> i & 1), 0), ordr = m => -bits(m) * 100 + C.reduce((a, _, i) => a + (m >> i & 1 ? 0 : 1 << (5 - i)), 0) * .01;
+  const calc = R => new Map([...R].map(([m, o]) => { const on = C.filter((_, i) => m >> i & 1), x = WWE.sum(o.t, on.length, on.length === 1 ? Ks[on[0]] : null, W.luck); x.m = m; C.forEach((p, i) => { const y = m >> i & 1 ? WWE.sum(o.p[i], 1, Ks[p], W.luck) : null; x["own" + i] = y && y.par; x["own" + i + "_se"] = y && y.par_se; x["owo" + i] = y && y.po; x["owd" + i] = y && y.pd; }); return [m, x]; }));
+  const own = C.flatMap((p, i) => [["own", "", 9], ["owo", ", offense", 6], ["owd", ", defense", 6]].map(([k, t, sd]) => [k + i, `${wnm(p)}'s own Par \u00b1${t}`, `${wnm(p)}'s own Par \u00b1${t} in these minutes`, 1, 1, sd, 1])), GS = [...WSTAT(), ...(C.length > 1 ? [["Each player", own]] : [])]; let c = GS.flatMap(g => g[1]).find(x => x[0] === W.st); if (!c) c = GS[0][1][0]; if (!C.length && /^(par|po|pd|ow[nod]\d)$/.test(c[0])) c = GS[0][1].find(x => x[0] === ({ po: "ro", pd: "rd" }[c[0]] || "net"));   // a whole team has no Par: its net rating
+  $("wst").innerHTML = GS.map(([g, L]) => `<optgroup label="${g}">${L.map(x => `<option value="${x[0]}"${x[0] === W.st ? " selected" : ""}>${esc2(x[1])}</option>`).join("")}</optgroup>`).join("");
+  const [k, name, tip, d, good, sd, sign] = c, seK = { net: "net_se", aw: "aw_se", par: "par_se" }[k] || (k.startsWith("own") ? k + "_se" : null), val = x => x && x.poss >= W.mp && x[k] != null && !Number.isNaN(x[k]) ? x[k] : null;
+  const ALL = calc(W.R), Y = [], out = []; for (const s of S.range) { const D = W.D.filter(y => y.s === s), q = D.length ? calc(WWE.combos(D, C, W.on, W.off, W.cnt)) : new Map(); ((C.length ? [...q.keys()].some(m => m) : q.size) ? Y : out).push([s, q]); }
+  const M = [...new Set(Y.flatMap(y => [...y[1].keys()]))].sort((a, b) => ordr(a) - ordr(b)).filter(m => Y.some(y => val(y[1].get(m)) != null));
+  const lab = m => { if (!C.length) return "Whole team"; const y = C.filter((_, i) => m >> i & 1).map(wlast); return C.length === 1 ? (m ? "On" : "Off") : !y.length ? (C.length === 2 ? "Neither" : "None of them") : y.length === C.length ? (C.length === 2 ? "Both" : "All of them") : y.length === 1 ? `${y[0]} only` : y.join(" + "); };
+  let u, v; if (M.length > 1) { [u, v] = W.df || (C.length === 1 ? [1, 0] : [(1 << C.length) - 1, 1]); if (!M.includes(u) || !M.includes(v) || u === v) [u, v] = M; }
+  const why = (x, s) => x ? `${s}: ${Math.round(x.poss).toLocaleString()} possessions, ${Math.round(x.min).toLocaleString()} minutes${x.poss < W.mp ? ", under the minimum" : ""}` : `${s}: no minutes`;
+  const td = (x, s, l) => { const n = val(x); if (n == null) return `<td class="v" title="${why(x, s)}"></td>`; const e = seK ? x[seK] : null, lg = x[k + "_lg"], z = good ? good * (n - (lg || 0)) / sd * (e ? sd * sd / (sd * sd + e * e) : 1) : 0;   // color fades as the margin grows
+    return `<td class="v main" title="${esc2(l)}, ${why(x, s)}"${good ? ` style="background:${heat(50 + 50 * Math.max(-1, Math.min(1, z / 2)))}"` : ""}><span class="x">${sign ? wsg(n, d) : n.toFixed(d)}</span>${e != null ? `<span class="p">\u00b1${e.toFixed(1)}</span>` : lg != null ? `<span class="p">${wsg(n - lg)}</span>` : ""}</td>`; };
+  const df = q => { const a = q.get(u), b = q.get(v), x = val(a), y = val(b); if (x == null || y == null) return '<td class="v tp"></td>'; const p = k === "par" ? WWE.minus(a, b) : null, e = k === "par" ? p && p.se : seK && !k.startsWith("own") ? Math.hypot(a[seK], b[seK]) : null; return `<td class="v main tp"><span class="x">${wsg(x - y, d)}</span>${e ? `<span class="p">\u00b1${e.toFixed(1)}</span>` : ""}</td>`; };
+  const sel = (m, n) => `<select data-n="${n}" aria-label="${n ? "Column to subtract" : "Column to compare"}">${M.map(x => `<option value="${x}"${x === m ? " selected" : ""}>${esc2(lab(x))}</option>`).join("")}</select>`, two = M.length > 1, R = W.up ? Y : Y.slice().reverse();
+  if (C.length) $("ttl").textContent = `${WWE.NAME[T] || T} with and without ${and(C.map(wnm))}, by season`; else $("ttl").textContent = $("ttl").textContent.replace(rng, "by season");
+  $("th").innerHTML = M.length ? `<tr><th class="g0"></th><th class="g1" colspan="${M.length}" title="${esc2(tip)}">${esc2(name)}</th>${two ? '<th class="g1">Difference</th>' : ""}</tr><tr><th class="c l on" data-s="season">Season ${W.up ? "\u25B2" : "\u25BC"}</th>${M.map(m => `<th class="c">${esc2(lab(m))}</th>`).join("")}${two ? `<th class="wdf tp"><div>${sel(u, 0)}<i>\u2212</i>${sel(v, 1)}</div></th>` : ""}</tr>` : "";
+  $("rows").innerHTML = M.length ? R.map(([s, q]) => `<tr><td class="l won">${s}</td>${M.map(m => td(q.get(m), s, lab(m))).join("")}${two ? df(q) : ""}</tr>`).join("") + (Y.length > 1 ? `<tr class="agg"><td class="l">All ${Y.length} seasons</td>${M.map(m => td(ALL.get(m), "All seasons", lab(m)).replace(/ style="[^"]*"/, "")).join("")}${two ? df(ALL) : ""}</tr>` : "") : `<tr><td class="wmsg">${Y.length ? "Nothing to show for this stat. Lower the minimum possessions or pick another one." : "They were never on the team together in these seasons."}</td></tr>`;
+  $("rows").onclick = null; $("rows").onchange = null; $("main").classList.remove("many"); W.sort = null;
+  $("th").onclick = e => { if (S.view === "w" && e.target.closest('[data-s="season"]')) { W.up = !W.up; render(); } };
+  $("th").onchange = e => { const t = e.target.closest(".wdf select"); if (!t) return; const q = [...$("th").querySelectorAll(".wdf select")].map(x => +x.value); if (q[0] === q[1]) q[+t.dataset.n ? 0 : 1] = M.find(x => x !== q[0]); W.df = q; render(); };
+  const held = [W.on.length && `${and(W.on.map(wlast))} on`, W.off.length && `${and(W.off.map(wlast))} off`].filter(Boolean).join(", ");
+  $("status").textContent = [thru && `T${thru.trim().slice(1)}`, C.length && held && `${held} in every row`, Y.length && out.length && `Not on the team together in ${and(out.map(x => x[0]))}`, !C.length && !copy && "Pick a team above, or click Combo next to a player to split it"].filter(Boolean).join(". ");
+}
+const wlink = (p, t) => { const q = (W.names && W.names[p]) || (S.slugs && S.slugs[p]); return q && q[1] ? `<a class="pl" href="${ROOT}player/${q[1]}/">${esc2(t)}</a>` : esc2(t); };
+const esc2 = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
 async function init() {
   S.meta = await (await fetch(`${ROOT}data/index.json`)).json();
   $("cmplink").href = `${ROOT}compare/`;
@@ -451,9 +789,9 @@ async function init() {
   S.variant = S.meta.default_variant || S.variant;
   if (H.v && S.meta.variants.includes(H.v)) S.variant = H.v;
   if (!S.meta.variants.includes(S.variant)) S.variant = S.meta.variants[0];
-  if (H.view === "t") { S.view = "t"; setSeg("view", "v", "t"); }
+  if (H.view === "t") { S.view = "t"; setSeg("view", "v", "t"); } if (H.view === "w") { S.view = "w"; setSeg("view", "v", "w"); document.body.classList.add("vw"); } wInit(H);
   if (H.cols != null) { const on = H.cols.split(","); for (const g in S.open) S.open[g] = on.includes(g); if (S.open.sv || S.open.pv) pzShut(); }
-  if (H.flt) { for (const t of H.flt.split(",")) { const [k, a, b] = t.split(":"); S.filt[k] = [a ?? "", b ?? ""]; } S.showF = true; }
+  if (H.flt) { for (const t of H.flt.split(",")) { const [k, a, b, c, d] = t.split(":"); if (k) S.filt[k] = [a ?? "", b ?? "", /^[0-9]{1,3}$/.test(c || "") ? c : "", /^[0-9]{1,3}$/.test(d || "") ? d : ""]; } }
   if (H.on && /^\d{4}-\d\d-\d\d$/.test(H.on)) S.asof = H.on;
   if ([14, 30].includes(+H.rc)) S.rcw = +H.rc;
   if ([7, 14, 30, 90].includes(+H.rw)) S.rw = +H.rw; else if (H.rw === "span") S.rw = "span";
@@ -475,16 +813,15 @@ async function init() {
   $("mp").oninput = () => { S.mpUser = true; render(); };
   $("mp").onchange = () => { S.mpUser = true; render(); };
   [...$("view").children].forEach(b => b.onclick = () => setView(b.dataset.v));
-  [...$("open").children].forEach(b => b.onclick = () => toggle(b.dataset.g));
-  $("fbtn").onclick = () => { S.showF = !S.showF; render(); };
-  $("fclr").onclick = () => { S.filt = {}; render(); };
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => toggle(b.dataset.g));
+  boxInit(H);
   $("vgrid").innerHTML = vGrid();
   await load(true);
 }
 function syncChips() {               // shot / possession columns exist for every version
   const tree = true;
   const dm = asofMode();                // on a past date only the main value and team help exist
-  [...$("open").children].forEach(b => { const g = b.dataset.g, t = g !== "od";
+  document.querySelectorAll("[data-g]").forEach(b => { const g = b.dataset.g, t = g !== "od";
     b.classList.toggle("on", S.open[g] && (!t || tree) && (!dm || g === "th")); b.disabled = (t && !tree) || (g === "zn" && !S.open.sv) || (dm && g !== "th");
     b.title = dm && g !== "th" ? "Not available on a past date" : g === "th" ? "Team help: the margin per 100 his stints were expected to produce with an average player in his place" : g === "op" ? "Opponents: how strong the five players across from him were, per 100 possessions (0 = league average)" : ""; });
 }
@@ -493,7 +830,7 @@ async function toggle(g) { S.open[g] = !S.open[g]; if (g === "zn" && S.open.zn) 
 function pzShut() { S.runOpen = false; S.mvOpen[1] = S.mvOpen[2] = false; }   // wide board: risers, fallers and the running chart fold (this visit only; saved choices unchanged)
 
 function setView(v) {
-  S.view = v; setSeg("view", "v", v);
+  S.view = v; setSeg("view", "v", v); document.body.classList.toggle("vw", v === "w"); if (v === "w") W.prev = $("team").value; else if (W.prev != null) { $("team").value = W.prev; W.prev = null; } if (v !== "w") { $("lay").className = "lay noside"; $("main").classList.remove("wws"); $("th").onclick = $("rows").onclick = null; $("pzL").innerHTML = ""; $("pzL").onclick = null; }
   if (v === "t" && S.sort === "pos") { S.sort = "net"; S.dir = -1; }
   render();
 }
@@ -516,9 +853,9 @@ async function load(resetMp) {
 }
 
 function players() {                 // one row per player over the selected seasons (possession-weighted)
-  const v = S.variant, ox = S.meta.variants.filter(x => x !== v), M = new Map();
+  const v = S.variant, ox = S.meta.variants.filter(x => x !== v), M = new Map(), EA = S.each && S.seasons.length > 1;
   for (const d of S.seasons) for (const r of d.rows) { if (!r.v[v]) continue;
-    let m = M.get(r.i); if (!m) { m = { i:r.i, n:r.n, teams:new Set(), pos:r.pos, p:0, fp:0, tp:0, sh:null, s:{} }; M.set(r.i, m); }
+    const mk = EA ? r.i + "|" + d.season : r.i; let m = M.get(mk); if (!m) { m = { i:r.i, n:r.n, teams:new Set(), pos:r.pos, p:0, fp:0, tp:0, sh:null, s:{} }; if (EA) m.se1 = d.season; M.set(mk, m); }
     m.tp += r.tp || 0; m.sh = r.sh ? r.sh[v] : null;
     r.t.split("/").forEach(t => m.teams.add(t)); if (r.pos) m.pos = r.pos; if (r.f) m.fp += r.p;
     const om = S.OM && S.OM.seasons[d.season] && S.OM.seasons[d.season][r.i]; if (om) (m.om || (m.om = [])).push([d.season, om]);
@@ -532,15 +869,15 @@ function players() {                 // one row per player over the selected sea
     m.p += r.p; }
   const one = S.seasons.length === 1;   // share: the version's own for one season; his possessions / his teams' over a range
   return { ox, rows: [...M.values()].map(m => { const o = { i:m.i, n:m.n, t:[...m.teams].join("/"), pos:m.pos, p:m.p, f:m.fp >= m.p / 2, om:m.om,
-      sh:one ? (m.sh ?? 0) : (m.tp ? 100 * m.p / m.tp : 0) };   // YT on half his possessions or more
-    for (const [key, e] of Object.entries(m.s)) o[key] = e[0] / e[1]; if (m.se2 != null) o.se = Math.sqrt(m.se2) / m.p; return o; }).map(asofRow).filter(Boolean) };
+      sh:one || EA ? (m.sh ?? 0) : (m.tp ? 100 * m.p / m.tp : 0) };   // YT on half his possessions or more
+    if (EA) o.s = m.se1; for (const [key, e] of Object.entries(m.s)) o[key] = e[0] / e[1]; if (m.se2 != null) o.se = Math.sqrt(m.se2) / m.p; return o; }).map(asofRow).filter(Boolean) };
 }
 
 // value columns. lv: 1 Off / Def / SV / PV, 2 piece, 3 end, 4 zone. path = the header groups above the column, outermost first
 function valueCols(ox) {
   const tree = true, Z = S.open.zn;   // parts exist for every version
   const H = { id:"h", label:VL(S.variant), tip:VTIP[S.variant] };
-  const SVg = { id:"sv", label:"Shot value", tree:"sv" }, PVg = { id:"pv", label:"Possession value", tree:"pv" };
+  const SVg = { id:"sv", label:"Shot Value", tree:"sv" }, PVg = { id:"pv", label:"Possession Value", tree:"pv" };
   const SEL = [H, SVg, { id:"sel", label:"Selection" }], CONV = [H, SVg, { id:"conv", label:"Conversion" }];
   const GEN = [H, PVg, { id:"gen", label:"Generation" }], RET = [H, PVg, { id:"ret", label:"Retention" }];
   const cols = [
@@ -583,16 +920,9 @@ function header(cols) {
     const g = c.path[r]; let j = i; while (j < cols.length && cols[j].path.length > r && cols[j].path[r].id === g.id) j++;
     rows[r] += gth(g, j - i, r); i = j;
   }
-  let fr = "";
-  if (S.showF) fr = `<tr class="flt">` + cols.map(c => (c.v || c.k === "p")
-    ? `<td><input data-k="${c.k}" data-i="0" placeholder="\u2265" value="${(S.filt[c.k] || [])[0] ?? ""}"> <input data-k="${c.k}" data-i="1" placeholder="\u2264" value="${(S.filt[c.k] || [])[1] ?? ""}"></td>`
-    : "<td></td>").join("") + "</tr>";
-  $("th").innerHTML = rows.map(x => `<tr>${x}</tr>`).join("") + fr;
-  document.querySelectorAll("#th tr.flt input").forEach(el => { el.classList.toggle("set", el.value !== "");
-    el.oninput = () => { const k = el.dataset.k, f = S.filt[k] || (S.filt[k] = ["", ""]); f[+el.dataset.i] = el.value.trim();
-      if (!f[0] && !f[1]) delete S.filt[k]; el.classList.toggle("set", el.value !== ""); S.keepHead = true; try { render(); } finally { S.keepHead = false; } }; });
+  $("th").innerHTML = rows.map(x => `<tr>${x}</tr>`).join("");
   document.querySelectorAll("#th th.c").forEach(t => t.onclick = () => { const k = t.dataset.k;
-    S.dir = S.sort === k ? -S.dir : (["n", "t", "pos", "rank", "best"].includes(k) ? 1 : -1); S.sort = k; render(); });
+    S.dir = S.sort === k ? -S.dir : (["n", "t", "pos", "rank", "best", "age", "e"].includes(k) || (cols.find(c => c.k === k) || {}).low ? 1 : -1); S.sort = k; render(); });
 }
 function f1(x) { return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(1); }
 function omTag(list) {                 // one-teammate flag: Par +- with and without the teammate, per flagged season
@@ -603,6 +933,8 @@ function cell(c, r, P) {
   if (c.k === "rk7") { const x = r.rk7; return `<td class="rk7${x > 0 ? " up" : x < 0 ? " dn" : ""}">${x == null ? "" : x === "new" ? "new" : x > 0 ? "\u25B2" + x : x < 0 ? "\u25BC" + -x : "\u2013"}</td>`; }
   if (!c.v) { const x = r[c.k], sl = c.k === "n" && r.i && S.slugs && S.slugs[r.i];
     return `<td class="o ${c.l ? "l" : ""} ${c.k === "n" ? "n" : ""}${c.ps ? " ps" : ""}">${c.k === "p" ? Math.round(x).toLocaleString() : sl ? `<a class="pl" href="${ROOT}player/${sl[1]}/">${x}</a>` : (x ?? "")}${c.k === "n" && r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${c.k === "n" && r.om ? omTag(r.om) : ""}</td>`; }
+  if (c.k === "age" || c.k === "e") return `<td class="o">${r[c.k] ?? ""}</td>`;
+  if (c.adv) return advCell(c, r, P);
   if (c.plain) return `<td class="v plain">${r[c.k] == null ? "" : sg(r[c.k])}</td>`;
   const x = r[c.k], p = P ? pctOf(P[c.k], x) : null;
   const pm = S.variant === "par" && c.k === "net" && r.se != null;   // Par: +- (one standard error) in place of the percentile
@@ -614,10 +946,10 @@ function teamAvgs(pool, cols, single) {   // possession-weighted average per tea
   const T = new Map();
   for (const r of pool) for (const t of r.t.split("/")) { if (single && r.t.includes("/")) continue;
     const e = T.get(t) || { t, w:0, n:0, s:{}, best:null }; e.w += r.p; e.n++;
-    for (const c of cols) if (c.v && r[c.k] != null) e.s[c.k] = (e.s[c.k] || 0) + r[c.k] * r.p;
+    for (const c of cols) if (c.v && r[c.k] != null) { e.s[c.k] = (e.s[c.k] || 0) + r[c.k] * r.p; if (c.adv) e.s["#" + c.k] = (e.s["#" + c.k] || 0) + r.p; }
     if (!e.best || r.net > e.best.net) e.best = r; T.set(t, e); }
   return [...T.values()].map(e => { const o = { t:e.t, n:e.n, p:e.w, best:e.best.n + " " + sg(e.best.net) };
-    for (const c of cols) if (c.v) o[c.k] = e.s[c.k] / e.w; return o; });
+    for (const c of cols) if (c.v) o[c.k] = c.adv ? (e.s["#" + c.k] ? e.s[c.k] / e.s["#" + c.k] : null) : e.s[c.k] / e.w; return o; });
 }
 
 const MW_KEEP = new Set(["i", "n", "t", "pos", "p", "f", "om", "sh", "th", "op", "rank", "rk7", "tp"]);   // context, not ratings: not scaled
@@ -625,40 +957,49 @@ function mwScale(rows) {             // minutes-weighted: every rating column x 
   for (const r of rows) { const f = Math.min(1, Math.max(0, (r.sh || 0) / 100));
     for (const k of Object.keys(r)) if (!MW_KEEP.has(k) && typeof r[k] === "number") r[k] *= f; }
 }
+const fold = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 function passF(r) {                 // column filters: values in points (Poss in possessions); blank = no limit
-  for (const [k, [a, b]] of Object.entries(S.filt)) { const x = r[k];
+  for (const [k, [a, b, c, d]] of Object.entries(S.filt)) { const x = r[k]; if (CTX[k] && !S.help) continue;
+    if (asofMode() && !["net", "age", "e", "ht", "p"].includes(k)) continue;      // a past date only has the main value
+    if ((k.startsWith("b_") && !BX.F[k.slice(2)]) || (["age", "e", "ht", "g"].includes(k) && !BX.idx)) continue;   // still loading
     if (a !== "" && !isNaN(+a) && !(x != null && x >= +a)) return false;
-    if (b !== "" && !isNaN(+b) && !(x != null && x <= +b)) return false; }
+    if (b !== "" && !isNaN(+b) && !(x != null && x <= +b)) return false;
+    if ((c || d) && !pctPass(k, x, c, d)) return false; }
   return true;
 }
 function render() {
   asofSync(); syncChips();
-  $("fbtn").classList.toggle("on", S.showF); $("fclr").style.display = Object.keys(S.filt).length ? "" : "none";
   const st = { from:$("from").value, to:$("to").value, v:S.variant, u:S.unit === "mw" ? "mw" : "", view:S.view, pos:$("pos").value, team:$("team").value, mp:$("mp").value,
     on:asofMode() ? S.asof : "", rw:S.rw === 7 ? "" : S.rw, rc:S.rcw === 7 ? "" : S.rcw, rv:S.rv, cv:S.cv, hza:S.hzA, hzb:S.hzB,
-    cols:Object.keys(S.open).filter(g => S.open[g]).join(","), flt:Object.entries(S.filt).map(([k, [a, b]]) => `${k}:${a}:${b}`).join(",") };
-  history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(st).filter(([k, x]) => x || k === "cols")).toString());
-  const { ox, rows } = players(); if (S.unit === "mw") mwScale(rows);
+    cols:Object.keys(S.open).filter(g => S.open[g]).join(","), flt:Object.entries(S.filt).map(([k, f]) => `${k}:${f.join(":").replace(/:+$/, "")}`).join(","),
+    adv:S.adv.join(","), each:S.each ? "1" : "", sort:S.sort === "net" && S.dir < 0 ? "" : S.sort, dir:S.dir > 0 ? "1" : "" };
+  wHash(st); history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(st).filter(([k, x]) => x || k === "cols")).toString());
+  const { ox, rows } = players(); if (S.unit === "mw") mwScale(rows); bxAttach(rows);
   const mp = +$("mp").value || 0, pos = $("pos").value, tm = $("team").value, q = $("q").value.toLowerCase();
   const posOk = r => !pos || (GRP[pos] ? GRP[pos].includes(r.pos) : r.pos === pos);
   const pool = rows.filter(r => r.sh >= mp), P = {};
   const tpAll = S.seasons.reduce((a, d) => a + (d.team_poss || 0), 0);
-  $("mpv").textContent = asofMode() ? (mp ? `${mp}% of team to date` : "0% \u00b7 everyone") : mp ? `${mp}% of team · ≈${Math.round(tpAll * mp / 100).toLocaleString()}+` : "0% · everyone";
-  const vc = valueCols(ox);
-  if (!["rank", "n", "pos", "t", "p", "best"].includes(S.sort) && !vc.some(c => c.k === S.sort)) { S.sort = "net"; S.dir = -1; }
+  $("mpv").textContent = "%";
+  const vc = valueCols(ox); if (!asofMode()) vc.push(...advCols(vc));
+  if (!["rank", "n", "pos", "t", "p", "best", "s", "age", "e"].includes(S.sort) && !vc.some(c => c.k === S.sort)) { S.sort = "net"; S.dir = -1; }
   for (const c of vc) P[c.k] = pool.map(r => r[c.k]).filter(x => x != null).sort((a, b) => a - b);
+  S.P = P;
   const rangeTxt = S.range.length === 1 ? S.range[0] : `${S.range[0]} to ${S.range[S.range.length - 1]}`;
   const posTxt = pos ? ` \u00b7 ${$("pos").selectedOptions[0].text}` : "";
   const onTxt = asofMode() ? ` on ${ldate(S.BD.dates[S.I])}` : "";
-  if (S.view === "t") { const pe = $("pulse"); if (pe) pe.innerHTML = ""; return renderTeams(pool.filter(posOk), vc, rangeTxt + onTxt + posTxt); }
-  let show = pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm)) && (!q || r.n.toLowerCase().includes(q)) && passF(r));
+  if (S.view === "w") return wRender(rows);
+  if (S.view === "t") { const pe = $("pulse"); if (pe) pe.innerHTML = ""; renderTeams(pool.filter(r => posOk(r) && passF(r)), vc, rangeTxt + onTxt + posTxt); return afterRender(pool, pool.filter(r => posOk(r) && passF(r)), vc); }
+  let show = pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm)) && (!q || q.split(/\s+/).every(w => (fold(r.n) + " " + (r.s || "")).includes(fold(w)))) && passF(r));
   // Rk follows the sorted value column (rank among every player with the minimum possessions); name / team / Rk sorts = net
   const rkc = vc.find(c => c.v && c.k === S.sort && c.k !== "net"), rkK = rkc ? rkc.k : "net";
-  const rk = new Map(pool.filter(r => r[rkK] != null).sort((a, b) => b[rkK] - a[rkK]).map((r, i) => [r.i, i + 1]));
-  show.forEach(r => r.rank = rk.get(r.i) ?? ""); const r7 = rkc ? false : rankChange(pool, rk); sortRows(show);
+  const rk = new Map(pool.filter(r => r[rkK] != null).sort((a, b) => rkc && rkc.low ? a[rkK] - b[rkK] : b[rkK] - a[rkK]).map((r, i) => [rid(r), i + 1]));
+  const FL = Object.keys(S.filt).length > 0, rkF = FL ? new Map(pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm)) && passF(r) && r[rkK] != null).sort((a, b) => rkc && rkc.low ? a[rkK] - b[rkK] : b[rkK] - a[rkK]).map((r, i) => [rid(r), i + 1])) : rk;   // under filters Rk counts the players who pass
+  show.forEach(r => r.rank = rkF.get(rid(r)) ?? ""); const EA = S.each && S.range.length > 1, r7 = rkc || EA || FL ? false : rankChange(pool, rk); sortRows(show);
   const OVW = [{ id:"ovw", label:"Overview" }];
-  const cols = [ {k:"rank",t:rkc ? `${rkc.t} Rk` : "Rk",path:OVW,h:`Rank by ${rkc ? rkc.t : VN()} among the players with the minimum possessions. It follows the column the board is sorted by.`}, ...(r7 ? [{k:"rk7",t:`${S.rcw}d`,path:OVW,h:`Rank change over the ${S.rcw} days before ${sdate(S.BD.dates[S.I])}, among the players shown under the same filters (\u25B2 up, \u25BC down)`}] : []), {k:"n",t:"Player",l:1,path:OVW}, {k:"pos",t:"Pos",path:OVW}, {k:"t",t:"Team",l:1,path:OVW}, ...vc, {k:"p",t:"Poss",ps:1,path:[{ id:"smp", label:"" }]} ];
+  const cols = [ {k:"rank",t:rkc ? `${rkc.t} Rk` : "Rk",path:OVW,h:`Rank by ${rkc ? rkc.t : VN()} among the players with the minimum possessions. It follows the column the board is sorted by.`}, ...(r7 ? [{k:"rk7",t:`${S.rcw}d`,path:OVW,h:`Rank change over the ${S.rcw} days before ${sdate(S.BD.dates[S.I])}, among the players shown under the same filters (\u25B2 up, \u25BC down)`}] : []), {k:"n",t:"Player",l:1,path:OVW}, ...(EA ? [{k:"s",t:"Season",path:OVW}] : []), {k:"age",t:"Age",path:OVW,h:"His age on February 1 of the season"}, {k:"e",t:"Exp",path:OVW,h:"Seasons since his first NBA season. A rookie is 0."}, {k:"pos",t:"Pos",path:OVW}, {k:"t",t:"Team",l:1,path:OVW}, ...vc, {k:"p",t:"Poss",ps:1,path:[{ id:"smp", label:"" }]} ];
   if (!S.keepHead) header(cols);
+  const all0 = show; if (show.length > S.lim) show = show.slice(0, S.lim);
+  $("more").style.display = all0.length > show.length ? "" : "none"; $("more").textContent = `Show 300 more of ${all0.length.toLocaleString()}`; $("more").onclick = () => { S.lim += 300; render(); };
   let html = show.map(r => "<tr>" + cols.map(c => cell(c, r, P)).join("") + "</tr>").join("");
   if (tm && show.length) {            // team line, with percentiles among all teams under the same filters
     const all = teamAvgs(pool.filter(posOk), vc, false), Q = {};
@@ -668,9 +1009,11 @@ function render() {
   }
   $("rows").innerHTML = html;
   $("ttl").textContent = `NBA ${VN()} leaders, ${rangeTxt}${onTxt}${S.unit === "mw" ? ", minutes-weighted" : ""}`;
-  pulse(pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))), rows.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))));
-  $("status").innerHTML = `${rangeTxt}${onTxt}${posTxt} \u00b7 ${VL(S.variant)} \u00b7 ${show.length} players ${mp ? `on the floor for ${mp}%+ of their team's possessions` : "who played"}` +
-    (tm ? ` \u00b7 team line percentiles rank ${tm} among all teams` : "");
+  afterRender(pool, all0, vc);
+  if (EA) { $("pzstrip").innerHTML = ""; $("lay").classList.add("noside"); } else pulse(pool.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))), rows.filter(r => posOk(r) && (!tm || r.t.split("/").includes(tm))));
+  const thru = S.BD && !asofMode() && S.range[0] === (S.meta.current || {}).season ? ` through ${ldate(S.BD.dates[S.I])}` : "";
+  $("status").innerHTML = `${rangeTxt}${onTxt}${thru}${posTxt} \u00b7 ${VL(S.variant)} \u00b7 ${all0.length.toLocaleString()} ${EA ? "player seasons" : "players"} ${mp ? `with ${mp}%+ of their team's possessions` : "who played"}` +
+    (tm ? ` \u00b7 team line percentiles rank ${tm} among all teams` : "") + `<b class="src">LUMA, lumahoops.org</b>`;
 }
 
 function renderTeams(pool, vc, label) {   // team strength = possession-weighted average of its players
@@ -678,7 +1021,7 @@ function renderTeams(pool, vc, label) {   // team strength = possession-weighted
   for (const c of vc) Q[c.k] = all.map(r => r[c.k]).filter(x => x != null).sort((a, b) => a - b);
   const rkc = vc.find(c => c.v && c.k === S.sort && c.k !== "net"), rkK = rkc ? rkc.k : "net";   // Rk follows the sorted column
   all.forEach(r => r.rank = ""); all.filter(r => r[rkK] != null).sort((a, b) => b[rkK] - a[rkK]).forEach((r, i) => r.rank = i + 1);
-  const rows = all.filter(passF); sortRows(rows);
+  const rows = all; sortRows(rows);
   const TG = [{ id:"tm", label:"Team", tip:"Values are the possession-weighted average of the team's players with the minimum possessions. Players traded during the selected seasons are left out." + (VN() === "PHAPM" ? "" : ` ${VN()} values do not add up to a team's margin.`) }];
   const cols = [ {k:"rank",t:rkc ? `${rkc.t} Rk` : "Rk",path:TG,h:`Team rank by ${rkc ? rkc.t : VN()}. It follows the column the board is sorted by.`}, {k:"t",t:"Team",l:1,path:TG}, {k:"best",t:"Best player",l:1,path:TG}, ...vc, {k:"n",t:"Players",ps:1,path:[{ id:"smp", label:"" }]}, {k:"p",t:"Poss",ps:1,path:[{ id:"smp", label:"" }]} ];
   if (!S.keepHead) header(cols);
@@ -813,9 +1156,9 @@ function bdVal2(p, i, pv, D) {           // HAPM 2-year after date i: Par to dat
   return mu + hapmB(x - mu, se2, k.tau2, g[10], k.tails) * (x - mu);
 }
 
-function layFit() {                  // risers / fallers beside the board when the window fits board + both boxes; above it otherwise
+function layFit() { if (S.view === "w") return;                  // risers / fallers beside the board when the window fits board + both boxes; above it otherwise
   const lay = $("lay"), strip = $("pzstrip"); if (lay.classList.contains("noside")) return;
-  const need = Math.max(560, $("main").offsetWidth) + 2 * 352 + 32, st = window.innerWidth < need;
+  const mw = Math.max(560, $("main").offsetWidth), sw = Math.min(352, Math.floor((document.documentElement.clientWidth - mw - 32) / 2)), need = mw + 2 * sw + 32, st = sw < 272; lay.style.setProperty("--sw", sw - 12 + "px");
   lay.classList.toggle("stacked", st); lay.style.maxWidth = strip.style.maxWidth = st ? "" : need + "px";
   const top = st ? "" : Math.max(0, Math.round($("main").getBoundingClientRect().top - lay.getBoundingClientRect().top)) + "px";
   $("pzL").style.marginTop = $("pzR").style.marginTop = top;       // level with the board table, below its title

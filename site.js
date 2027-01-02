@@ -21,6 +21,8 @@
     } catch (x) { /* fall through */ }
     try { fetch(URL_, { method: 'POST', body: b, keepalive: true, mode: 'no-cors', headers: { 'content-type': 'text/plain' } }); } catch (x) { /* best-effort */ }
   }
+  window.hapmTrack = send;   // index.html: the Filters box sends which stats and numbers were used
+  function flt() { try { return (window.hapmFilters && window.hapmFilters()) || undefined; } catch (e) { return undefined; } }
   function txt(el) { return ((el && (el.getAttribute('aria-label') || el.textContent)) || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
   var theme = function () { return document.documentElement.dataset.theme === 'graphite' ? 'graphite' : 'light'; };
 
@@ -60,21 +62,41 @@
     if (a) {
       var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
       var kind = u.host === location.host ? (u.pathname === location.pathname && u.hash ? 'anchor' : 'internal') : (/(^|\.)lumahoops\.org$/.test(u.hostname) ? 'luma' : 'outbound');
-      send('hapm_click', { kind: kind, to: (u.host === location.host ? '' : u.host) + u.pathname.slice(0, 100), text: txt(a), cls: (a.className || '').toString().slice(0, 30) || undefined });
+      send('hapm_click', { kind: kind, to: (u.host === location.host ? '' : u.host) + u.pathname.slice(0, 100), text: txt(a), filters: flt(), cls: (a.className || '').toString().slice(0, 30) || undefined });
       return;
     }
+    if (ev.target.closest && ev.target.closest('#fsheet')) return;      // the filter sheet sends its own events
     var th = ev.target.closest && ev.target.closest('th');
-    if (th) { send('hapm_action', { kind: 'sort', col: th.getAttribute('data-k') || txt(th) }); return; }
+    if (th) { send('hapm_action', { kind: 'sort', col: th.getAttribute('data-k') || txt(th), filters: flt() }); return; }
     var b = ev.target.closest && ev.target.closest('button');
-    if (b) send('hapm_action', { kind: 'button', what: txt(b), id: b.id || (b.parentNode && b.parentNode.id) || undefined });
+    if (b) send('hapm_action', { kind: 'button', what: txt(b), id: b.id || (b.parentNode && b.parentNode.id) || undefined,
+      tab: b.closest && b.closest('#boxp, #cxtop') && !(b.parentNode && b.parentNode.id === 'cxtabs') ? cxTab() : undefined });
   }, true);
 
-  // controls: selects / checkboxes (season, team, position, variant, compare options); the Compare "add a player" box
+  // player-page Context: which subtab is open (sent with Context events)
+  function cxTab() { var b = document.querySelector('#cxtabs button.on'); return b ? txt(b) : undefined; }
+
+  // controls: selects / checkboxes (season, team, position, variant, compare options); the Compare "add a player" box.
+  // Typed text is never sent, except the player name added in Compare (#add); search and filter boxes send only "used".
   document.addEventListener('change', function (ev) {
-    var el = ev.target; if (!el || !el.tagName) return;
+    var el = ev.target; if (!el || !el.tagName || (el.closest && el.closest('#fsheet'))) return;
     var name = el.id || el.getAttribute('data-col') || el.getAttribute('data-k') || el.name || el.tagName.toLowerCase();
-    var v = el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : String(el.value || '').slice(0, 60);
-    send('hapm_action', { kind: el.type === 'checkbox' ? 'toggle' : el.tagName === 'SELECT' ? 'select' : 'input', what: name.slice(0, 30), value: v });
+    var typed = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(search|text|)$/.test(el.type || '') && el.id !== 'add');
+    var v = el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : typed ? (el.value ? 'used' : 'cleared') : String(el.value || '').slice(0, 60);
+    var inCx = el.closest && el.closest('#boxp, #cxtop');
+    if (inCx && el.type === 'checkbox' && el.getAttribute('data-k')) {   // Context > Edit columns: a column added or removed
+      send('hapm_action', { kind: 'cx_col', col: el.getAttribute('data-k').slice(0, 30), value: v, tab: cxTab() }); return;
+    }
+    send('hapm_action', { kind: el.type === 'checkbox' ? 'toggle' : el.tagName === 'SELECT' ? 'select' : 'input', what: name.slice(0, 30), value: v, tab: inCx ? cxTab() : undefined });
+  }, true);
+
+  // Context definitions: a column header hovered 0.8 s or longer (its definition was shown); once per column per page view
+  var defSeen = {}, defT = null;
+  document.addEventListener('mouseover', function (ev) {
+    var th = ev.target.closest && ev.target.closest('#boxp th[data-sk]');
+    clearTimeout(defT); if (!th) return;
+    var k = th.getAttribute('data-sk'); if (defSeen[k]) return;
+    defT = setTimeout(function () { defSeen[k] = 1; send('hapm_action', { kind: 'cx_def', col: k.slice(0, 30), tab: cxTab() }); }, 800);
   }, true);
 
   // explainer drawers ("What is HAPM?", "How HAPM works", ...) and the "?" tooltip

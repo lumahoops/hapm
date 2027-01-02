@@ -186,12 +186,17 @@
   a.luma:hover .ar, a.luma:focus-visible .ar { color:var(--ink); }
   a.luma:focus-visible { outline:1px dotted var(--mute); outline-offset:2px; }
   /* Career tab: ratings + Context (subtabs) */
-  #pCareer { display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px 22px; }
-  #tables { flex:none; max-width:100%; } #boxp { flex:1 1 560px; min-width:0; }
+  #pCareer { display:flex; flex-wrap:wrap; align-items:stretch; gap:22px 0; }
+  #ratp { flex:none; max-width:100%; padding-right:20px; } #tables { max-width:100%; overflow-x:auto; }
+  #boxp { flex:1 1 560px; min-width:0; border-left:3px solid var(--line); padding-left:20px; } #boxp.off { flex:none; }
+  #pCareer.stk #ratp { padding-right:0; } #pCareer.stk #boxp { border-left:0; padding-left:0; border-top:3px solid var(--line); padding-top:12px; flex-basis:100%; }
+  .pht { display:flex; align-items:center; gap:10px; min-height:26px; margin-bottom:6px; } .pht b { font-size:14px; } .pht .sp { margin-left:auto; } .pht .lnk { font:inherit; font-size:11.5px; border:0; background:none; padding:2px 0; color:var(--rose); text-decoration:underline; cursor:pointer; }
+  .phd { box-sizing:border-box; padding-bottom:8px; } .phd label { display:flex; align-items:center; gap:6px; margin:0 0 6px; color:var(--mute); } .phd label:last-child { margin-bottom:0; }
+  #tables tr.pk { cursor:pointer; } #tables tr.pk:hover td.l { color:var(--rose); } #tables tr.pk td:first-child { box-shadow:inset 3px 0 0 transparent; } #tables tr.pk.op td:first-child { box-shadow:inset 3px 0 0 var(--rose); font-weight:700; }
+  #tables tr.pk button { font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer; }
   .cxtabs { display:flex; flex-wrap:wrap; align-items:flex-end; gap:0; border-bottom:1px solid var(--line); margin:0 0 8px; }
   .cxtabs button { font:inherit; border:0; border-bottom:2px solid transparent; background:none; color:var(--mute); padding:4px 10px 5px; cursor:pointer; }
   .cxtabs button:hover { color:var(--ink); } .cxtabs button.on { color:var(--ink); font-weight:600; border-bottom-color:var(--rose); }
-  .cxtabs .cxhide { margin-left:auto; color:var(--rose); text-decoration:underline; font-size:11.5px; }
   .lnk { font:inherit; border:0; background:none; color:var(--rose); padding:0; cursor:pointer; text-decoration:underline; }
   .btn { font:inherit; border:1px solid #b9bcc3; background:var(--card); color:var(--ink); padding:3px 9px; cursor:pointer; } .btn.on { background:#B5577A; color:#fff; border-color:#B5577A; }
   .bxbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0 0 6px; } .bxbar .note { margin:0; }
@@ -210,6 +215,7 @@
   .bxed .fam { margin:0 0 6px; } .bxed .fam b { display:inline-block; min-width:96px; font-size:11.5px; }
   .bxed label { display:inline-flex; align-items:center; gap:3px; margin:0 10px 2px 0; font-size:11.5px; white-space:nowrap; cursor:pointer; }
   .bxed .acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:0 0 8px; } .bxed input[type=search] { width:180px; }
+  .tmc { font-size:12px; font-weight:400; color:var(--mute); margin-left:12px; } .tmc input[type=number] { width:62px; } .tmc input[type=checkbox] { vertical-align:-2px; accent-color:var(--rose); } .mt a { color:inherit; text-decoration:none; } .mt a:hover { text-decoration:underline; }
 </style>
 </head>
 <body data-root="../../" data-pid="1628414">
@@ -217,19 +223,18 @@
 <div class="wrap">
   <div class="hd"><div><h1 id="name">Sindarius Thornwell</h1><div class="meta" id="meta">SG · LAC, ORL, NOP · 2017-18 to 2020-21</div></div></div>
   <div class="bar">
-    <span class="seg" id="tab"><button data-t="career">Career</button><button data-t="games">Games</button><button data-t="stints">Stints</button></span>
+    <span class="seg" id="tab"><button data-t="career">Career</button><button data-t="games">Games</button><button data-t="stints">Stints</button><button data-t="mates">Teammates</button></span>
     <label>Version <select id="variant"></select></label>
     <label id="detailBox">Detail <span class="seg" id="detail"><button data-d="sum" class="on">Summary</button><button data-d="parts">Parts</button><button data-d="ends">O / D parts</button><button data-d="zones">Zones</button></span></label>
     <label id="rangeBox">Seasons <select id="sfrom"></select> to <select id="sto"></select></label>
     <a class="btn" id="cmpbtn" href="#">Compare with other players</a>
   </div>
-  <div id="pCareer"><div id="tables"><table><thead><tr><th>Season</th><th>Team</th><th>PHAPM</th><th>Off</th><th>Def</th><th class="ps sep">Poss</th></tr></thead><tbody><tr><td><a href="../../2020-21/">2020-21</a></td><td>ORL/NOP</td><td>−2.51</td><td>−3.04</td><td>+0.53</td><td class="ps sep">408</td></tr><tr><td><a href="../../2018-19/">2018-19</a></td><td>LAC</td><td>−2.73</td><td>−4.34</td><td>+1.61</td><td class="ps sep">654</td></tr><tr><td><a href="../../2017-18/">2017-18</a></td><td>LAC</td><td>−1.08</td><td>−3.34</td><td>+2.26</td><td class="ps sep">2,370</td></tr></tbody></table></div><div id="boxp"></div></div>
+  <div id="pCareer"><section id="ratp"><div class="phd" id="rhd"><div class="pht"><b id="rnm">PHAPM</b></div></div><div id="tables"><table><thead><tr><th>Season</th><th>Team</th><th>PHAPM</th><th>Off</th><th>Def</th><th class="ps sep">Poss</th></tr></thead><tbody><tr><td><a href="../../2020-21/">2020-21</a></td><td>ORL/NOP</td><td>−2.51</td><td>−3.04</td><td>+0.53</td><td class="ps sep">408</td></tr><tr><td><a href="../../2018-19/">2018-19</a></td><td>LAC</td><td>−2.73</td><td>−4.34</td><td>+1.61</td><td class="ps sep">654</td></tr><tr><td><a href="../../2017-18/">2017-18</a></td><td>LAC</td><td>−1.08</td><td>−3.34</td><td>+2.26</td><td class="ps sep">2,370</td></tr></tbody></table></div></section><section id="boxp"></section></div>
   <div id="pGames" style="display:none"></div>
   <div id="pStints" style="display:none"></div>
   <div id="pMates" style="display:none">
-  <h2>Teammates <select id="tmfrom"></select> to <select id="tmto"></select></h2>
-  <p class="note" style="margin:0 0 6px">Teammates he shared 100+ possessions with, most shared first. Net rating is the team's points per 100 possessions minus the opponents'.
-    Together = both on the floor; without = one on, the other off. A player whose numbers hold up without his teammate is not riding on him.</p>
+  <h2>Teammates <select id="tmfrom"></select> to <select id="tmto"></select> <label class="tmc">Min poss <input id="tmmp" type="number" min="0" step="50" value="300"></label> <label class="tmc" title="The opponents' threes and free throws made at the league rate. It cuts the error bars by about 11%."><input type="checkbox" id="tmlk" checked> Shooting luck out</label></h2>
+  <p class="note" style="margin:0 0 6px">His own Par &plusmn; with and without each teammate. The teammate's rating is already in the expectation, so playing with a star does not raise it by itself. Small number: one standard error. Difference is bold at twice its error.</p>
   <div id="mates"></div>
   </div>
 </div>
@@ -274,19 +279,24 @@ function rangeControls(P) {
   const upd = () => { let a = f.value, b = t.value; if (a > b) [a, b] = [b, a]; S.sf = a === ss[0] ? "" : a; S.st = b === ss[ss.length - 1] ? "" : b; render(); };
   f.onchange = upd; t.onchange = upd;
 }
+// which seasons show in Context: CX.open = null (the latest one), "all", or a Set picked by clicking seasons
+function cxOpen(P) { const L = inRange(P.seasons).map(r => r.s), all = CX.open === "all", q = all ? L : CX.open ? L.filter(x => CX.open.has(x)) : []; return new Set(q.length || (CX.open && CX.open.size === 0) ? q : L.slice(-1)); }
+function cxPick(P, x) { const o = cxOpen(P); o.has(x) ? o.delete(x) : o.add(x); CX.open = o.size && o.size === inRange(P.seasons).length ? "all" : o; CX.hide = false; cxSave(); cxShow(P);
+  const b = $("boxp"); if (o.has(x) && $("pCareer").classList.contains("stk")) b.scrollIntoView({ behavior: "smooth", block: "start" }); }
+function cxShow(P) { const o = CX.hide ? new Set() : cxOpen(P); document.querySelectorAll("#tables tr.pk").forEach(t => { const y = o.has(t.dataset.r); t.classList.toggle("op", y); t.title = `${y ? "Close" : "Open"} the ${t.dataset.r} context`; t.querySelector("button").setAttribute("aria-pressed", y); }); hash(); ctxRender(P); }
 function careerTable(P) {
   const G = DET[S.detail], keys = G.flatMap(g => g[1]);
   const rows = inRange(P.seasons).slice().reverse();
   let h = `<table><thead><tr class="g"><th colspan="2"></th>${G.map(g => `<th colspan="${g[1].length}">${g[0] === "HAPM" ? VN() : g[0]}</th>`).join("")}<th class="sep"></th></tr>` +
     `<tr><th class="l">Season</th><th class="l">Team</th>${keys.map(k => `<th>${k === "net" ? VN() : LAB[k]}</th>`).join("")}<th class="ps sep">Poss</th></tr></thead><tbody>`;
-  for (const r of rows) h += `<tr data-r="${r.s}"><td class="l">${r.s}</td><td class="l">${r.t}${r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${(e => e ? `<span class="yt om" title="One teammate. Par ${f1(e[2])} with ${e[1]} (${Math.round(100 * e[7])}% of his possessions), ${f1(e[3])} without him (${e[4].toLocaleString()} possessions). Gap ${f1(e[5])} \u00b1${e[6].toFixed(1)}.">1T</span>` : "")(S.OM && S.OM.seasons[r.s] && S.OM.seasons[r.s][PID])}</td>` +
+  const op = cxOpen(P); for (const r of rows) h += `<tr data-r="${r.s}" class="pk${op.has(r.s) ? " op" : ""}" title="${op.has(r.s) ? "Close" : "Open"} the ${r.s} context"><td class="l"><button aria-pressed="${op.has(r.s)}">${r.s}</button></td><td class="l">${r.t}${r.f ? '<span class="yt" title="Young teammates. HAPM tends to run high for him.">YT</span>' : ""}${(e => e ? `<span class="yt om" title="One teammate. Par ${f1(e[2])} with ${e[1]} (${Math.round(100 * e[7])}% of his possessions), ${f1(e[3])} without him (${e[4].toLocaleString()} possessions). Gap ${f1(e[5])} \u00b1${e[6].toFixed(1)}.">1T</span>` : "")(S.OM && S.OM.seasons[r.s] && S.OM.seasons[r.s][PID])}</td>` +
     keys.map(k => { const x = val(r, k), p = pct(r, k), e = k === "net" && S.variant === "par" && r.v.par ? r.v.par[5] : null;   // Par: +- instead of the percentile
       return `<td class="v${k === "net" ? " main" : ""}" style="background:${heat(p)}"><span class="x">${sg(x)}</span><span class="p">${e != null ? "\u00b1" + e.toFixed(1) : p == null ? "" : p + "%"}</span></td>`; }).join("") +
     `<td class="ps sep">${r.p.toLocaleString()}</td></tr>`;
   // career line: possession-weighted average over the seasons with a value
   const car = keys.map(k => { let a = 0, w = 0; for (const r of rows) { const x = val(r, k); if (x != null) { a += x * r.p; w += r.p; } } return w ? a / w : null; });
   const tp = rows.reduce((s, r) => s + r.p, 0);
-  h += `<tr class="car" data-r="car"><td class="l">${S.sf || S.st ? "Shown" : "Career"}</td><td class="l">${rows.length} seasons</td>${car.map(x => `<td>${sg(x)}</td>`).join("")}<td class="ps sep">${tp.toLocaleString()}</td></tr>`;
+  if (rows.length > 1) h += `<tr class="car" data-r="car"><td class="l">${S.sf || S.st ? "Shown" : "Career"}</td><td class="l">${rows.length} seasons</td>${car.map(x => `<td>${sg(x)}</td>`).join("")}<td class="ps sep">${tp.toLocaleString()}</td></tr>`;
   return h + "</tbody></table>";
 }
 
@@ -417,25 +427,21 @@ function cxQuery(q, cols) {
 // Line the Context rows up with the ratings rows beside them: same row heights, first rows level. Only when the two tables
 // sit side by side in season order (no sort, no filter); narrow screens stack them and nothing moves.
 function alignCtx() {
-  const L = $("tables"), lt = L && L.querySelector("table"), rt = $("bxt");
-  if (L) L.style.marginTop = ""; if (rt) rt.parentElement.style.marginTop = "";
+  const L = $("ratp"), R = $("boxp"), rh = $("rhd"), ch = $("cxtools"), lt = $("tables") && $("tables").querySelector("table"), rt = $("bxt"); if (!L || !R) return;
+  for (const t of [lt, rt]) if (t && t.tHead) t.tHead.rows[0].style.height = ""; for (const h of [rh, ch]) if (h) h.style.minHeight = "";
   document.querySelectorAll("#tables tr[data-r], #bxt tr[data-r]").forEach(tr => { tr.style.height = ""; });
-  if (!lt || !rt || S.tab !== "career" || CX.sort || CX.q) return;
-  const lb = L.getBoundingClientRect(), rb = $("boxp").getBoundingClientRect();
-  if (rb.left < lb.right - 4) return;
-  const lr = [...lt.querySelectorAll("tbody tr[data-r]")], rr = Object.fromEntries([...rt.querySelectorAll("tbody tr[data-r]")].map(t => [t.dataset.r, t]));
-  const pairs = lr.map(a => [a, rr[a.dataset.r]]).filter(p => p[1]);
-  const hs = pairs.map(([a, b]) => Math.max(a.getBoundingClientRect().height, b.getBoundingClientRect().height));
-  pairs.forEach(([a, b], i) => { a.style.height = b.style.height = hs[i] + "px"; });
-  if (!pairs.length) return;
-  const d = pairs[0][1].getBoundingClientRect().top - pairs[0][0].getBoundingClientRect().top;
-  if (d > 0) L.style.marginTop = d + "px"; else if (d < 0) rt.parentElement.style.marginTop = (-d) + "px";
+  if (S.tab !== "career") return; const H = x => x.getBoundingClientRect().height, B = $("pCareer"); B.classList.remove("stk");
+  if (R.offsetTop > L.offsetTop + 4) { B.classList.add("stk"); return; }
+  if (!ch || !lt || !rt) return; const m = Math.max(H(rh), H(ch)); rh.style.minHeight = ch.style.minHeight = m + "px";
+  const a = H(lt.tHead), b = H(rt.tHead), row = (a < b ? lt : rt).tHead.rows[0]; if (Math.abs(a - b) > .5) row.style.height = H(row) + Math.abs(a - b) + "px";
+  const rr = Object.fromEntries([...rt.querySelectorAll("tbody tr[data-r]")].map(t => [t.dataset.r, t])), hs = [...lt.querySelectorAll("tbody tr[data-r]")].map(x => [x, rr[x.dataset.r], H(x)]);
+  const mx = Math.max(...hs.map(q => q[2]), ...Object.values(rr).map(H)); for (const [x, y] of hs) { x.style.height = mx + "px"; if (y) y.style.height = mx + "px"; }   // every row the same height, so the seasons stay level
 }
 addEventListener("resize", () => { clearTimeout(alignCtx.t); alignCtx.t = setTimeout(alignCtx, 150); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignCtx());
 async function ctxRender(P) {
   const box = $("boxp"); if (!box) return;
-  if (CX.hide) { box.innerHTML = `<button class="btn" id="cxshow">Show context</button>`; $("cxshow").onclick = () => { CX.hide = false; cxSave(); ctxRender(P); }; return; }
+  box.classList.toggle("off", !!CX.hide); if (CX.hide) { box.innerHTML = `<div class="pht"><button class="btn" id="cxshow">Show context</button></div>`; $("cxshow").onclick = () => { CX.hide = false; cxSave(); cxShow(P); }; alignCtx(); return; }
   let B; try { B = await bxLoad(PID); } catch { B = null; }
   if (S.tab !== "career" || !CX.meta) return;
   const T = CXT.find(t => t.k === CX.tab), groups0 = cxGroups();
@@ -446,10 +452,10 @@ async function ctxRender(P) {
   const xw3 = g => /^xPTS-RAPM, 3 seasons/.test(g[0]), xw1 = g => /^xPTS-RAPM, one season/.test(g[0]);
   const xwPick = groups0.some(xw3) && groups0.some(xw1);
   const groups = (ooPick ? groups0.filter(g => CX.oo === "raw" ? !ooAdj(g) : !ooRaw(g)) : groups0).filter(g => !xwPick || (CX.xw === "1" ? !xw3(g) : !xw1(g))), cols = groups.flatMap(g => g[1]), M = CX.meta;
-  const counts = ["plays", "on_p", "off_p"].map(k => M.byk[k]).filter(Boolean);
+  let counts = ["plays", "on_p", "off_p"].map(k => M.byk[k]).filter(Boolean);
   const hasO = !T.pt && T.k !== "c" && (CX.ov[T.k] || T.g.flatMap(g => g[1])).some(k => M.byk[k] && isOO(M.byk[k]));
   const hasI = !T.pt && T.k !== "c" && (CX.ov[T.k] || T.g.flatMap(g => g[1])).some(k => M.byk[k] && !isOO(M.byk[k]));
-  const tabs = `<div class="cxtabs" id="cxtabs">${CXT.map(t => `<button data-t="${t.k}"${t.k === CX.tab ? ' class="on"' : ""}>${t.t}</button>`).join("")}<button class="lnk cxhide" id="cxhide">Hide</button></div>`;
+  const tabs = `<div class="cxtabs" id="cxtabs">${CXT.map(t => `<button data-t="${t.k}"${t.k === CX.tab ? ' class="on"' : ""}>${t.t}</button>`).join("")}</div>`, OP = cxOpen(P), nS = inRange(P.seasons).length, full = OP.size === nS;
   const tools = `<div class="bxbar">` +
     (T.pt ? `<span class="seg" id="pts">${[["luma", "LUMA shot types"], ["so", "Synergy"]].map(([k, t]) => `<button data-p="${k}"${CX.ps === k ? ' class="on"' : ""}>${t}</button>`).join("")}</span>` : "") +
     (T.pt && CX.ps === "luma" ? `<span class="seg" id="ptm"><button data-m="pac"${CX.pt === "pac" ? ' class="on"' : ""}>PAC and rTS</button><button data-m="pps"${CX.pt === "pps" ? ' class="on"' : ""}>Points per shot</button></span>` : "") + (T.pt ? `<button class="btn${CX.fq ? " on" : ""}" id="ptfq">Frequency</button>` : "") +
@@ -476,13 +482,14 @@ async function ctxRender(P) {
       p: Object.fromEntries(all.map(c => [c.k, scales(c) && CX.unit !== "100" ? null : pcts[c.i]])) });
     // rows = the seasons of the ratings table beside it (same order, so the two tables line up); no box row = empty cells
     const byS = Object.fromEntries(B.s.map(r => [r[0], r]));
-    let rows = inRange(P.seasons).map(ps => { const r = byS[ps.s];
+    const O = cxOpen(P); let rows = inRange(P.seasons).filter(ps => CX.q || O.has(ps.s)).map(ps => { const r = byS[ps.s];
       return r ? { ...mk(r[0], team[r[0]] || r[1] || "", r[2], r[3], r[4], r[5], r[6]), w: r[2] || 0 } : { s: ps.s, t: ps.t || "", x: {}, p: {}, w: 0 }; });
     const { f, bad } = cxQuery(CX.q, all), n0 = rows.length;
     rows = rows.filter(f);
     const so = CX.sort && all.find(c => c.k === CX.sort.k);
     if (so) rows.sort((a, b) => { const x = a.x[so.k], y = b.x[so.k]; if (x == null) return 1; if (y == null) return -1; return CX.sort.d * (y - x); });
     else rows.sort((a, b) => b.s.localeCompare(a.s));
+    counts = counts.filter(c => 2 * rows.filter(r => r.x[c.k] != null).length >= rows.length);
     CX.qn = (CX.q ? `${rows.length} of ${n0} seasons` : "") + (bad.length ? `. Not understood: ${bad.join(", ")}` : "");
     const mark = c => CX.sort && CX.sort.k === c.k ? (CX.sort.d > 0 ? " \u25BE" : " \u25B4") : "";
     const th = (c, first, extra = "") => `<th class="tk${extra}${first ? " gsep" : ""}${CX.sort && CX.sort.k === c.k ? " sorted" : ""}" data-sk="${c.k}" title="${esc(tipOf(c))}">${esc(T.pt ? (c.h.replace(/^(Transition|Trans|Drive|Pull-up|Spot-up|Post-up|Post|Cut|Putback|Isolation|PnR ball handler|PnR roll man|Handoff|Off screen)\s*/, "") || c.h).replace(/^%$/, "Freq") : c.h)}${mark(c)}</th>`;
@@ -503,36 +510,39 @@ async function ctxRender(P) {
     for (const g of gshow) { const lab = T.pt ? "Play types" : T.k === "c" ? "Custom" : g[3] || (g[2] === "i" ? "Individual" : "Team on/off"); const last = bands[bands.length - 1];
       if (last && last[0] === lab) last[1] += g[1].length; else bands.push([lab, g[1].length, g[2]]); }
     body = `<div class="bxwrap"><table id="bxt"><thead><tr class="band"><th colspan="${2 + counts.length}"></th>${bands.map(b => `<th colspan="${b[1]}" class="gsep bd-${b[2]}">${b[0]}</th>`).join("")}</tr>` +
-      `<tr class="g"><th colspan="2"></th><th colspan="${counts.length}" class="ps">Count</th>${gshow.map(g => `<th colspan="${g[1].length}" class="gsep">${esc(g[0])}</th>`).join("")}</tr>` +
+      `<tr class="g"><th colspan="2"></th>${counts.length ? `<th colspan="${counts.length}" class="ps">Count</th>` : ""}${gshow.map(g => `<th colspan="${g[1].length}" class="gsep">${esc(g[0])}</th>`).join("")}</tr>` +
       `<tr><th class="l tk${CX.sort ? "" : " sorted"}" data-sk="">Season</th><th class="l">Team</th>${counts.map(c => th(c, false, " ps")).join("")}${gshow.map(g => g[1].map((c, j) => th(c, j === 0)).join("")).join("")}</tr></thead><tbody>` +
       rows.map(r => `<tr data-r="${r.s}"><td class="l">${r.s}</td><td class="l">${esc(r.t)}</td>${counts.map(c => `<td class="ps">${fmtC(r.x[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => cell(c, r, j === 0)).join("")).join("")}</tr>`).join("") +
-      (car && !CX.q ? `<tr class="car" data-r="car"><td class="l" title="${ranged ? "The shown seasons combined: totals added, everything else weighted by possessions." : ""}">${ranged ? "Shown" : "Career"}</td><td class="l"></td>${counts.map(c => `<td class="ps">${fmtC(car[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => `<td class="cv${j === 0 ? " gsep" : ""}">${fmtC(car[c.k], c)}</td>`).join("")).join("")}</tr>` : "") +
+      (car && !CX.q && rows.length > 1 && O.size === inRange(P.seasons).length ? `<tr class="car" data-r="car"><td class="l" title="${ranged ? "The shown seasons combined: totals added, everything else weighted by possessions." : ""}">${ranged ? "Shown" : "Career"}</td><td class="l"></td>${counts.map(c => `<td class="ps">${fmtC(car[c.k], c)}</td>`).join("")}${gshow.map(g => g[1].map((c, j) => `<td class="cv${j === 0 ? " gsep" : ""}">${fmtC(car[c.k], c)}</td>`).join("")).join("")}</tr>` : "") +
       "</tbody></table></div>";
   }
   const how = `<p class="note">Counts are per 100 possessions, or per game / season totals with Per game / Totals (rates and on/off stay as they are; plays per 100 = per 100 possessions on the floor). Small number: percentile among that season's players with 1,000+ possessions (per 100 view). Green: 85th or better, red: 15th or worse; style stats (LOAD, rim rate, drives) show a percentile but no color. Team on/off: his team with him on the floor minus off, same season (games he played), not adjusted; for = his team, against = opponents. Adjusted (aWOWY, 2008-09 on): opponents' strength and their shooting luck away from the rim taken out. Box stats from <a href="https://lumahoops.org/advanced">LUMA Advanced Box Metrics</a>; xPTS = LUMA expected points (2021-22 on; zones rim 0-3 ft, short 4-9 ft, mid 10+ ft twos, three; PAC zones in Scoring follow shot types: rim, floater, mid, three, FT); drives, paint touches, rebound tracking, closest-defender shots, the defense dashboard and Synergy from NBA.com (tracking 2013-14 on, Synergy 2015-16 on; the season in progress updates weekly).</p>`;
+  if (B && !CX.q && !cxOpen(P).size) body = '<p class="note">Click a season on the left to open it here.</p>';
   const focus = document.activeElement && document.activeElement.id === "cxq" ? $("cxq").selectionStart : null;
   const secBar = secs.length > 1 ? `<div class="cxsec" id="cxsec"><button data-g=""${sec ? "" : ' class="on"'}>All</button>${secs.map(g => `<button data-g="${esc(g)}"${g === sec ? ' class="on"' : ""}>${esc(g)}</button>`).join("")}</div>` : "";
-  box.innerHTML = tabs + tools + secBar + (CX.edit && !T.pt ? bxEditor(T) : "") + body + how;
+  const hd = `<div class="pht"><b>Context</b>${nS > 1 ? `<button class="lnk" id="cxall">${full ? `Only ${inRange(P.seasons)[nS - 1].s}` : `Open all ${nS} seasons`}</button>` : ""}<button class="lnk sp" id="cxhide">Hide</button></div>`;
+  box.innerHTML = `<div id="cxtools" class="phd">${hd + tabs + tools + secBar}</div>${CX.edit && !T.pt ? bxEditor(T) : ""}<div class="cxbody">${body + how}</div>`;
+  if ($("cxall")) $("cxall").onclick = () => { CX.open = full ? null : "all"; cxShow(P); };
   alignCtx();
   if ($("cxqn")) $("cxqn").textContent = CX.qn || "";
   if (focus != null) { const q = $("cxq"); q.focus(); q.setSelectionRange(focus, focus); }
   $("cxtabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { CX.tab = b.dataset.t; CX.sort = null; CX.edit = CX.tab === "c" && !localStorage.getItem(bxKey); cxSave(); hash(); ctxRender(P); });
-  $("cxhide").onclick = () => { CX.hide = true; cxSave(); ctxRender(P); };
-  box.querySelectorAll("#pts [data-p]").forEach(b => b.onclick = () => { CX.ps = b.dataset.p; CX.sort = null; cxSave(); ctxRender(P); });
-  box.querySelectorAll("#ptm [data-m]").forEach(b => b.onclick = () => { CX.pt = b.dataset.m; CX.sort = null; cxSave(); ctxRender(P); });
+  $("cxhide").onclick = () => { CX.hide = true; cxSave(); cxShow(P); };
+  $("pCareer").querySelectorAll("#pts [data-p]").forEach(b => b.onclick = () => { CX.ps = b.dataset.p; CX.sort = null; cxSave(); ctxRender(P); });
+  $("pCareer").querySelectorAll("#ptm [data-m]").forEach(b => b.onclick = () => { CX.pt = b.dataset.m; CX.sort = null; cxSave(); ctxRender(P); });
   if ($("ptfq")) $("ptfq").onclick = () => { CX.fq = !CX.fq; cxSave(); ctxRender(P); };
-  box.querySelectorAll("#cxsec [data-g]").forEach(b => b.onclick = () => { CX.sec[T.k] = b.dataset.g; cxSave(); ctxRender(P); });
-  box.querySelectorAll("#cxunit [data-u]").forEach(b => b.onclick = () => { CX.unit = b.dataset.u; cxSave(); ctxRender(P); });
-  box.querySelectorAll("#cxxw [data-w]").forEach(b => b.onclick = () => { CX.xw = b.dataset.w;   // keep the xPTS-RAPM section open across the switch
+  $("pCareer").querySelectorAll("#cxsec [data-g]").forEach(b => b.onclick = () => { CX.sec[T.k] = b.dataset.g; cxSave(); ctxRender(P); });
+  $("pCareer").querySelectorAll("#cxunit [data-u]").forEach(b => b.onclick = () => { CX.unit = b.dataset.u; cxSave(); ctxRender(P); });
+  $("pCareer").querySelectorAll("#cxxw [data-w]").forEach(b => b.onclick = () => { CX.xw = b.dataset.w;   // keep the xPTS-RAPM section open across the switch
     if (/^xPTS-RAPM, /.test(CX.sec[T.k] || "")) CX.sec[T.k] = CX.xw === "1" ? "xPTS-RAPM, one season" : "xPTS-RAPM, 3 seasons (time-decayed)";
     cxSave(); ctxRender(P); });
-  box.querySelectorAll("#cxoo [data-o]").forEach(b => b.onclick = () => { CX.oo = b.dataset.o; cxSave(); ctxRender(P); });
-  box.querySelectorAll("#cxview [data-v]").forEach(b => b.onclick = () => { CX.view = b.dataset.v; cxSave(); ctxRender(P); });
+  $("pCareer").querySelectorAll("#cxoo [data-o]").forEach(b => b.onclick = () => { CX.oo = b.dataset.o; cxSave(); ctxRender(P); });
+  $("pCareer").querySelectorAll("#cxview [data-v]").forEach(b => b.onclick = () => { CX.view = b.dataset.v; cxSave(); ctxRender(P); });
   if ($("bxedit")) $("bxedit").onclick = () => { CX.edit = !CX.edit; ctxRender(P); };
   $("cxq").oninput = e => { CX.q = e.target.value; clearTimeout(CX.qt); CX.qt = setTimeout(() => ctxRender(P), 250); };
-  box.querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
+  $("pCareer").querySelectorAll("th[data-sk]").forEach(h => h.onclick = () => { const k = h.dataset.sk;
     CX.sort = !k ? null : CX.sort && CX.sort.k === k ? (CX.sort.d > 0 ? { k, d: -1 } : null) : { k, d: 1 }; ctxRender(P); });
-  const ed = box.querySelector(".bxed");
+  const ed = $("pCareer").querySelector(".bxed");
   if (ed) {
     const setKeys = a => { if (T.k === "c") bxSave(a); else { CX.ov[T.k] = a; cxSave(); } hash(); ctxRender(P); };
     ed.querySelectorAll("input[type=checkbox]").forEach(i => i.onchange = () => { const a = tabKeys(T).filter(k => k !== i.dataset.k); if (i.checked) a.push(i.dataset.k); setKeys(a); });
@@ -554,8 +564,8 @@ function bxEditor(T) {
 }
 
 function hash() {   // t / v / d here; the Games tab keeps its own keys (games.js) while it is open
-  const keep = ["games", "stints"].includes(S.tab) ? Object.fromEntries([...new URLSearchParams(location.hash.slice(1))].filter(([k]) => !["t", "v", "d", "cx", "bc", "sf", "st"].includes(k))) : {};
-  const bx = S.tab === "career" ? { ...(CX.tab !== "score" ? { cx: CX.tab, bc: CX.tab === "c" ? bxCustom().join(",") : "" } : {}), sf: S.sf || "", st: S.st || "" } : {};   // box set (Custom: its columns, so a link shows the same table)
+  const keep = ["games", "stints"].includes(S.tab) ? Object.fromEntries([...new URLSearchParams(location.hash.slice(1))].filter(([k]) => !["t", "v", "d", "cx", "bc", "sf", "st", "cs"].includes(k))) : {};
+  const bx = S.tab === "career" ? { ...(CX.tab !== "score" ? { cx: CX.tab, bc: CX.tab === "c" ? bxCustom().join(",") : "" } : {}), sf: S.sf || "", st: S.st || "", cs: CX.open === "all" ? "all" : CX.open ? [...CX.open].join(".") || "none" : "" } : {};   // box set (Custom: its columns, so a link shows the same table)
   history.replaceState(null, "", "#" + new URLSearchParams({ ...Object.fromEntries(Object.entries({ t:S.tab, v:S.variant, d:S.detail, ...bx }).filter(([, x]) => x)), ...keep }).toString()); }
 
 async function render() {
@@ -564,9 +574,11 @@ async function render() {
   $("pCareer").style.display = S.tab === "career" ? "" : "none";
   $("pMates").style.display = S.tab === "mates" ? "" : "none"; $("detailBox").style.display = S.tab === "career" ? "" : "none";
   $("pGames").style.display = S.tab === "games" ? "" : "none"; $("pStints").style.display = S.tab === "stints" ? "" : "none"; $("variant").parentElement.style.display = ["games", "stints"].includes(S.tab) ? "none" : "";
+  { const c = S.tab === "career", h = $("rhd"), v = $("variant").parentElement; if (c !== (v.parentElement === h)) c ? h.append(v, $("detailBox"), $("rangeBox")) : $("cmpbtn").before(v, $("detailBox"), $("rangeBox")); }
   const main = await player(PID);
   rangeControls(main); if ($("rangeBox")) $("rangeBox").style.display = S.tab === "career" ? "" : "none";
   $("tables").innerHTML = careerTable(main);
+  $("tables").onclick = e => { const t = e.target.closest("tr.pk"); if (t) cxPick(main, t.dataset.r); }; $("rnm").textContent = VN();
   if (S.tab === "career") ctxRender(main);
   $("cmpbtn").href = `${ROOT}compare/#p=${PID}&v=${encodeURIComponent(S.variant)}`;
   hash();
@@ -575,27 +587,18 @@ async function render() {
   if (S.tab === "stints" && window.stintsTab) stintsTab();
 }
 
-async function mates() {      // shared possessions over the seasons chosen; net = total margin / total possessions
-  const P = await player(PID), f = $("tmfrom").value, t = $("tmto").value, v = S.variant;
-  const rows = P.seasons.filter(x => x.s >= f && x.s <= t), A = {}, hv = {};
-  for (const r of rows) {
-    const d = await seasonData(r.s);
-    for (const x of d.rows) if (x.v[v]) { const h = hv[x.i] || (hv[x.i] = [0, 0]); h[0] += x.v[v][2] * x.p; h[1] += x.p; }
-    for (const [team, mp, pb, nb, ps, ns, pm, nm, pn, nn] of r.m || []) {
-      const a = A[mp] || (A[mp] = { mp, teams:new Set(), c:[0, 0, 0, 0, 0, 0, 0, 0] }); a.teams.add(team);
-      [[pb, nb], [ps, ns], [pm, nm], [pn, nn]].forEach(([p_, n_], j) => { a.c[2 * j] += p_; a.c[2 * j + 1] += (n_ || 0) * p_ / 100; });
-    }
-  }
-  const M = Object.values(A).sort((a, b) => b.c[0] - a.c[0]), last = P.n.split(" ").slice(-1)[0];
-  const nr = (m, p) => p < 1 ? "" : `<span class="${p < 250 ? "n0" : ""}">${sg(100 * m / p)}</span>`;
-  $("mates").innerHTML = !M.length ? '<p class="note">No teammate shared 100+ possessions with him in these seasons.</p>' :
-    `<table class="mt"><thead><tr><th class="l" rowspan="2">Teammate</th><th rowspan="2">${VL(v)}</th><th colspan="4" class="sep">Net rating</th><th colspan="4" class="sep ps">Possessions</th></tr>` +
-    `<tr>${[0, 1].map(b => [`Together`, `${last} without him`, `Him without ${last}`, `Neither`].map((x, j) => `<th class="${j ? "" : "sep"}${b ? " ps" : ""}">${x}</th>`).join("")).join("")}</tr></thead><tbody>` +
-    M.map(a => { const sl = S.slugs[a.mp], n = sl ? sl[0] : a.mp, h = hv[a.mp], c = a.c;
-      return `<tr><td class="l">${sl ? `<a href="${ROOT}player/${sl[1]}/">${n}</a>` : n} <span class="yt">${[...a.teams].join("/")}</span></td><td>${h ? sg(h[0] / h[1]) : ""}</td>` +
-        [0, 1, 2, 3].map(j => `<td class="${j ? "" : "sep"}">${nr(c[2 * j + 1], c[2 * j])}</td>`).join("") +
-        [0, 1, 2, 3].map(j => `<td class="ps${j ? "" : " sep"}">${Math.round(c[2 * j]).toLocaleString()}</td>`).join("") + "</tr>"; }).join("") +
-    `</tbody></table><p class='note'>Over several seasons, possessions add up and net rating is the total margin over the total possessions. A teammate's ${VN(v)} is his possession-weighted average over these seasons. Gray net ratings rest on fewer than 250 possessions.</p>`;
+async function mates() {      // his own Par with and without each teammate (ww.js), over the seasons chosen
+  const P = await player(PID), f = $("tmfrom").value, t = $("tmto").value, pid = +PID, me = (mates.n = (mates.n || 0) + 1), v = S.variant === "phapm" ? "phapm" : "p1y"; $("mates").innerHTML = '<p class="note">Loading the stints</p>';
+  await WWE.init(); const ss = [...new Set(P.seasons.map(x => x.s))].filter(s => s >= f && s <= t), D = [];
+  for (const s of ss) { const I = await WWE.index(s); for (const T of new Set(((I && I.roster[pid]) || []).map(WWE.fr))) { const Y = await WWE.season(s, T); if (Y) D.push(Y); } } const K = await WWE.kOf(pid), RT = new Map();
+  for (const s of ss.slice().reverse()) { const b = await fetch(`${ROOT}data/${s}.json`).then(x => x.ok ? x.json() : null).catch(() => null); if (b) for (const r of b.rows) if (!RT.has(r.i) && r.v && r.v[v]) RT.set(r.i, [r.v[v][2] ?? r.v[v][0], s]); }
+  const N = mates.names || (mates.names = await fetch(`${ROOT}data/slugs.json`).then(x => x.ok ? x.json() : {}).catch(() => ({}))); if (me !== mates.n) return;
+  const lk = $("tmlk").checked, mp = +$("tmmp").value || 0, L = [...WWE.mates(D, pid, "tog")].map(([p, c]) => { const a = WWE.sum(c[0], 1, K, lk), b = WWE.sum(c[1], 1, K, lk), d = WWE.minus(a, b); return { p, n: (N[p] || [String(p)])[0], g: (N[p] || [])[1], rt: RT.get(p), a, b, d, min: a.min || 0, poss: a.poss || 0, off: b.poss || 0, w: a.par, o: b.par, df: d && d.d, r: (RT.get(p) || [])[0] }; }).filter(x => x.poss >= mp && N[x.p]);
+  const [sk, sd] = mates.sort || (mates.sort = ["min", -1]); L.sort((x, y) => (x[sk] == null) - (y[sk] == null) || (sk === "n" ? sd * x.n.localeCompare(y.n) : sd * (x[sk] - y[sk])));
+  const sg = x => (Math.abs(x) < .05 ? "" : x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1), pc = (x, c) => x.par == null ? `<td class="v ${c || ""}"></td>` : `<td class="v ${c || ""}"><span class="x">${sg(x.par)}</span>${x.par_se == null ? "" : `<span class="p">\u00b1${x.par_se.toFixed(1)}</span>`}</td>`;
+  const C = [["n", "Teammate", "l"], ["r", v === "phapm" ? "PHAPM time decay" : "PHAPM 1-year", ""], ["min", "Min together", ""], ["poss", "Poss with", ""], ["off", "Poss without", ""], ["w", "With him", "sep"], ["o", "Without him", ""], ["df", "Difference", ""]];
+  $("mates").innerHTML = !L.length ? '<p class="note">No teammate has that many possessions with him in these seasons.</p>' : `<table class="mt"><thead><tr>${C.map(([k, n, c]) => `<th class="${c}" data-k="${k}" style="cursor:pointer">${n}${sk === k ? (sd < 0 ? " \u25BC" : " \u25B2") : ""}</th>`).join("")}</tr></thead><tbody>${L.map(x => `<tr><td class="l"><a href="${ROOT}player/${x.g}/">${x.n}</a></td><td${x.rt ? ` title="${x.rt[1]}"` : ""}>${x.r == null ? "" : sg(x.r)}</td><td>${Math.round(x.min).toLocaleString()}</td><td class="ps">${Math.round(x.poss).toLocaleString()}</td><td class="ps">${Math.round(x.off).toLocaleString()}</td>${pc(x.a, "main sep")}${pc(x.b)}<td class="v">${x.d ? `<span class="x"${x.d.se && Math.abs(x.d.d) >= 2 * x.d.se ? "" : ' style="font-weight:400"'}>${sg(x.d.d)}</span>${x.d.se ? `<span class="p">\u00b1${x.d.se.toFixed(1)}</span>` : ""}` : ""}</td></tr>`).join("")}</tbody></table>`;
+  $("mates").querySelectorAll("th").forEach(e => e.onclick = () => { const k = e.dataset.k; mates.sort = [k, mates.sort[0] === k ? -mates.sort[1] : k === "n" ? 1 : -1]; mates(); });
 }
 
 (async () => {
@@ -610,7 +613,7 @@ async function mates() {      // shared possessions over the seasons chosen; net
   if (H.v && idx.variants.includes(H.v)) S.variant = H.v;
   if (!idx.variants.includes(S.variant)) S.variant = idx.default_variant || idx.variants[0];   // HAPM time decay / 2-year left the menu 2026-12-21
   if (H.d && DET[H.d]) S.detail = H.d;
-  S.sf = H.sf || ""; S.st = H.st || ""; if (CXT.some(t => t.k === H.cx)) CX.tab = H.cx; if (H.cx === "c" && H.bc) CX.custom = H.bc.split(",").filter(Boolean);   // a shared Custom link shows its columns (saved only if edited)
+  S.sf = H.sf || ""; S.st = H.st || ""; if (H.cs) CX.open = H.cs === "all" ? "all" : new Set(H.cs.split(".").filter(x => /^\d{4}-\d\d$/.test(x))); if (CXT.some(t => t.k === H.cx)) CX.tab = H.cx; if (H.cx === "c" && H.bc) CX.custom = H.bc.split(",").filter(Boolean);   // a shared Custom link shows its columns (saved only if edited)
   if (["career", "games", "stints", "mates"].includes(H.t)) S.tab = H.t; if (H.s) S.gs = H.s;
   [...$("tab").children].forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); });
   $("variant").value = S.variant;
@@ -620,12 +623,14 @@ async function mates() {      // shared possessions over the seasons chosen; net
   for (const r of P.seasons.slice().reverse()) { $("tmfrom").add(new Option(r.s, r.s)); $("tmto").add(new Option(r.s, r.s)); }
   const lastFull = P.seasons.filter(r => r.p >= 1500).pop() || P.seasons[P.seasons.length - 1];
   $("tmfrom").value = lastFull.s; $("tmto").value = lastFull.s;
+  $("tmmp").onchange = $("tmlk").onchange = () => mates();
   $("tmfrom").onchange = () => { if ($("tmto").value < $("tmfrom").value) $("tmto").value = $("tmfrom").value; mates(); };
   $("tmto").onchange = () => { if ($("tmfrom").value > $("tmto").value) $("tmfrom").value = $("tmto").value; mates(); };
   render();
 })();
 </script>
 <script src="/games.js?v=ba6fe76c29"></script>
+<script src="/ww.js?v=10443c4062"></script>
 <div class="plinks">Teammates in 2020-21: <a href="../../player/chasson-randle/">Chasson Randle</a>, <a href="../../player/r-j-hampton/">R.J. Hampton</a>, <a href="../../player/ignas-brazdeikis/">Ignas Brazdeikis</a>, <a href="../../player/nickeil-alexander-walker/">Nickeil Alexander-Walker</a>, <a href="../../player/moritz-wagner/">Moritz Wagner</a> &middot; Seasons: <a href="../../2017-18/">2017-18</a> <a href="../../2018-19/">2018-19</a> <a href="../../2020-21/">2020-21</a> &middot; <a href="../../players/">All players A to Z</a> &middot; <a href="../../">NBA HAPM leaders</a></div>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9efe75416ae84c8cbda0b97ae9263407"}'></script>
 <script defer src="/site.js"></script>
